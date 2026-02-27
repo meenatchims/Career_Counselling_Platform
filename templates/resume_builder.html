@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume Builder</title>
+    <title>AI-Powered Resume Builder</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Global Styles */
@@ -18,6 +18,7 @@
             background-color: #f9fafb;
             color: #333;
             padding: 20px;
+            line-height: 1.6;
         }
 
         .container {
@@ -52,14 +53,17 @@
         .resume-sections {
             display: flex;
             gap: 30px;
+            flex-wrap: wrap;
         }
 
         .form-section {
             flex: 1;
+            min-width: 300px;
         }
 
         .preview-section {
             flex: 1;
+            min-width: 300px;
             background-color: #f8fafc;
             padding: 20px;
             border-radius: 8px;
@@ -111,6 +115,14 @@
         .btn:hover {
             transform: translateY(-3px);
             box-shadow: 0 6px 15px rgba(74, 222, 128, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
         }
 
         /* Back Button */
@@ -168,6 +180,7 @@
             display: flex;
             gap: 15px;
             margin-top: 10px;
+            flex-wrap: wrap;
         }
 
         .template {
@@ -177,6 +190,8 @@
             border-radius: 5px;
             cursor: pointer;
             transition: all 0.3s;
+            background-size: cover;
+            background-position: center;
         }
 
         .template:hover {
@@ -215,24 +230,82 @@
             padding-bottom: 15px;
             border-bottom: 1px dashed #ddd;
         }
+
+        /* AI Suggestions */
+        .ai-suggestions {
+            background-color: #f0fdf4;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #4ade80;
+        }
+
+        .ai-suggestions h4 {
+            color: #065f46;
+            margin-bottom: 8px;
+        }
+
+        .ai-suggestions p {
+            color: #047857;
+            font-size: 0.9rem;
+        }
+
+        .ai-suggestion-btn {
+            background: none;
+            border: none;
+            color: #059669;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0;
+            margin-top: 5px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .resume-sections {
+                flex-direction: column;
+            }
+            
+            .template {
+                width: 120px;
+                height: 160px;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
-        <h1>Resume Builder</h1>
+        <h1>AI-Powered Resume Builder</h1>
         
         <div class="resume-builder-intro">
-            <p>Create a professional resume in minutes. Fill in your details, choose a template, and download your resume ready to impress employers.</p>
+            <p>Create a professional resume in minutes with AI assistance. Fill in your details, get AI suggestions, choose a template, and download your resume ready to impress employers.</p>
         </div>
 
         <div class="template-selector">
             <label>Select a Template:</label>
             <div class="templates">
-                <div class="template selected"></div>
-                <div class="template"></div>
-                <div class="template"></div>
-                <div class="template"></div>
+                <div class="template selected" style="background-color: #f3f4f6;" data-template="clean"></div>
+                <div class="template" style="background-color: #1e293b;" data-template="modern"></div>
+                <div class="template" style="background: linear-gradient(135deg, #f3f4f6, #e5e7eb);" data-template="professional"></div>
+                <div class="template" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7);" data-template="creative"></div>
             </div>
         </div>
 
@@ -261,47 +334,66 @@
                 <div class="form-group">
                     <label for="summary">Professional Summary</label>
                     <textarea id="summary" class="form-control" rows="4" placeholder="Briefly describe your professional background and skills..."></textarea>
+                    <button type="button" class="ai-suggestion-btn" onclick="generateAISuggestion('summary')">Get AI Suggestion</button>
+                    <div id="summary-suggestion" class="ai-suggestions" style="display: none;">
+                        <h4>AI Suggestion:</h4>
+                        <p id="summary-suggestion-text"></p>
+                        <button type="button" class="ai-suggestion-btn" onclick="useAISuggestion('summary')">Use this suggestion</button>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label>Work Experience</label>
                     <div id="experience-fields">
                         <div class="experience-entry">
-                            <input type="text" class="form-control" placeholder="Job Title" style="margin-bottom: 5px;">
-                            <input type="text" class="form-control" placeholder="Company" style="margin-bottom: 5px;">
-                            <input type="text" class="form-control" placeholder="Dates (e.g., 2018-2021)" style="margin-bottom: 5px;">
-                            <textarea class="form-control" placeholder="Responsibilities and achievements..." rows="3"></textarea>
+                            <input type="text" class="form-control experience-title" placeholder="Job Title" style="margin-bottom: 5px;">
+                            <input type="text" class="form-control experience-company" placeholder="Company" style="margin-bottom: 5px;">
+                            <input type="text" class="form-control experience-dates" placeholder="Dates (e.g., 2018-2021)" style="margin-bottom: 5px;">
+                            <textarea class="form-control experience-desc" placeholder="Responsibilities and achievements..." rows="3"></textarea>
+                            <button type="button" class="ai-suggestion-btn" onclick="generateAISuggestion('experience', this)">Enhance with AI</button>
+                            <div class="ai-suggestions" style="display: none;">
+                                <h4>AI Suggestion:</h4>
+                                <p class="experience-suggestion-text"></p>
+                                <button type="button" class="ai-suggestion-btn" onclick="useAISuggestion('experience', this)">Use this suggestion</button>
+                            </div>
                         </div>
                     </div>
-                    <button type="button" class="btn" style="background: #3b82f6;">Add Another Position</button>
+                    <button type="button" class="btn btn-secondary" id="add-experience">Add Another Position</button>
                 </div>
 
                 <div class="form-group">
                     <label>Education</label>
                     <div id="education-fields">
                         <div class="education-entry">
-                            <input type="text" class="form-control" placeholder="Degree" style="margin-bottom: 5px;">
-                            <input type="text" class="form-control" placeholder="Institution" style="margin-bottom: 5px;">
-                            <input type="text" class="form-control" placeholder="Dates (e.g., 2014-2018)" style="margin-bottom: 5px;">
+                            <input type="text" class="form-control education-degree" placeholder="Degree" style="margin-bottom: 5px;">
+                            <input type="text" class="form-control education-institution" placeholder="Institution" style="margin-bottom: 5px;">
+                            <input type="text" class="form-control education-dates" placeholder="Dates (e.g., 2014-2018)" style="margin-bottom: 5px;">
                         </div>
                     </div>
-                    <button type="button" class="btn" style="background: #3b82f6;">Add Another Education</button>
+                    <button type="button" class="btn btn-secondary" id="add-education">Add Another Education</button>
                 </div>
 
                 <div class="form-group">
                     <label>Skills</label>
                     <div id="skills-container">
                         <input type="text" class="form-control" id="skills-input" placeholder="Type a skill and press Enter">
+                        <button type="button" class="ai-suggestion-btn" onclick="generateAISuggestion('skills')">Get AI Skill Suggestions</button>
+                        <div id="skills-suggestion" class="ai-suggestions" style="display: none;">
+                            <h4>AI Suggestion:</h4>
+                            <p id="skills-suggestion-text"></p>
+                            <button type="button" class="ai-suggestion-btn" onclick="useAISuggestion('skills')">Add these skills</button>
+                        </div>
                     </div>
                     <div id="skills-tags" style="margin-top: 10px;"></div>
                 </div>
 
-                <button type="button" class="btn">Generate Resume</button>
-                <button type="button" class="btn" style="background: #10b981;">Download PDF</button>
+                <button type="button" class="btn" id="generate-resume">Generate Resume</button>
+                <button type="button" class="btn btn-success" id="download-pdf">Download PDF</button>
+                <button type="button" class="btn btn-secondary" id="ai-review">AI Resume Review</button>
             </div>
 
             <div class="preview-section">
-                <div class="resume-preview">
+                <div class="resume-preview" id="resume-preview">
                     <div class="resume-header">
                         <h2 id="preview-name">John Doe</h2>
                         <p id="preview-contact">john@example.com | (123) 456-7890 | linkedin.com/in/johndoe</p>
@@ -334,7 +426,12 @@
                     <div class="resume-section">
                         <h3>Skills</h3>
                         <div id="preview-skills">
-                            <p>Project Management, Team Leadership, Data Analysis, Agile Methodologies, Communication, Problem Solving</p>
+                            <span class="skill-tag">Project Management</span>
+                            <span class="skill-tag">Team Leadership</span>
+                            <span class="skill-tag">Data Analysis</span>
+                            <span class="skill-tag">Agile Methodologies</span>
+                            <span class="skill-tag">Communication</span>
+                            <span class="skill-tag">Problem Solving</span>
                         </div>
                     </div>
                 </div>
@@ -350,6 +447,7 @@
                 template.addEventListener('click', function() {
                     templates.forEach(t => t.classList.remove('selected'));
                     this.classList.add('selected');
+                    updatePreviewTemplate(this.dataset.template);
                 });
             });
 
@@ -360,23 +458,321 @@
             skillsInput.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' && this.value.trim() !== '') {
                     e.preventDefault();
-                    
-                    const skillTag = document.createElement('span');
-                    skillTag.className = 'skill-tag';
-                    skillTag.innerHTML = `
-                        ${this.value.trim()}
-                        <span class="remove-skill">×</span>
-                    `;
-                    
-                    skillTag.querySelector('.remove-skill').addEventListener('click', function() {
-                        skillTag.remove();
-                    });
-                    
-                    skillsTags.appendChild(skillTag);
+                    addSkillTag(this.value.trim());
                     this.value = '';
+                    updatePreview();
                 }
             });
+
+            function addSkillTag(skill) {
+                const skillTag = document.createElement('span');
+                skillTag.className = 'skill-tag';
+                skillTag.innerHTML = `
+                    ${skill}
+                    <span class="remove-skill" onclick="this.parentElement.remove(); updatePreview();">×</span>
+                `;
+                skillsTags.appendChild(skillTag);
+            }
+
+            // Add experience entry
+            document.getElementById('add-experience').addEventListener('click', function() {
+                const experienceFields = document.getElementById('experience-fields');
+                const newEntry = document.createElement('div');
+                newEntry.className = 'experience-entry';
+                newEntry.innerHTML = `
+                    <input type="text" class="form-control experience-title" placeholder="Job Title" style="margin-bottom: 5px;">
+                    <input type="text" class="form-control experience-company" placeholder="Company" style="margin-bottom: 5px;">
+                    <input type="text" class="form-control experience-dates" placeholder="Dates (e.g., 2018-2021)" style="margin-bottom: 5px;">
+                    <textarea class="form-control experience-desc" placeholder="Responsibilities and achievements..." rows="3"></textarea>
+                    <button type="button" class="ai-suggestion-btn" onclick="generateAISuggestion('experience', this)">Enhance with AI</button>
+                    <div class="ai-suggestions" style="display: none;">
+                        <h4>AI Suggestion:</h4>
+                        <p class="experience-suggestion-text"></p>
+                        <button type="button" class="ai-suggestion-btn" onclick="useAISuggestion('experience', this)">Use this suggestion</button>
+                    </div>
+                `;
+                experienceFields.appendChild(newEntry);
+                
+                // Add event listeners to new inputs to update preview
+                const inputs = newEntry.querySelectorAll('input, textarea');
+                inputs.forEach(input => {
+                    input.addEventListener('input', updatePreview);
+                });
+            });
+
+            // Add education entry
+            document.getElementById('add-education').addEventListener('click', function() {
+                const educationFields = document.getElementById('education-fields');
+                const newEntry = document.createElement('div');
+                newEntry.className = 'education-entry';
+                newEntry.innerHTML = `
+                    <input type="text" class="form-control education-degree" placeholder="Degree" style="margin-bottom: 5px;">
+                    <input type="text" class="form-control education-institution" placeholder="Institution" style="margin-bottom: 5px;">
+                    <input type="text" class="form-control education-dates" placeholder="Dates (e.g., 2014-2018)" style="margin-bottom: 5px;">
+                `;
+                educationFields.appendChild(newEntry);
+                
+                // Add event listeners to new inputs to update preview
+                const inputs = newEntry.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.addEventListener('input', updatePreview);
+                });
+            });
+
+            // Update preview when form inputs change
+            const formInputs = document.querySelectorAll('.form-section input, .form-section textarea');
+            formInputs.forEach(input => {
+                input.addEventListener('input', updatePreview);
+            });
+
+            // Generate Resume button
+            document.getElementById('generate-resume').addEventListener('click', function() {
+                this.innerHTML = '<span class="spinner"></span> Generating...';
+                setTimeout(() => {
+                    this.innerHTML = 'Generate Resume';
+                    alert('Resume generated successfully!');
+                }, 1500);
+            });
+
+            // Download PDF button
+            document.getElementById('download-pdf').addEventListener('click', function() {
+                this.innerHTML = '<span class="spinner"></span> Preparing PDF...';
+                setTimeout(() => {
+                    this.innerHTML = 'Download PDF';
+                    alert('PDF download started!');
+                }, 1500);
+            });
+
+            // AI Review button
+            document.getElementById('ai-review').addEventListener('click', function() {
+                this.innerHTML = '<span class="spinner"></span> Analyzing...';
+                setTimeout(() => {
+                    this.innerHTML = 'AI Resume Review';
+                    // This would be replaced with actual AI analysis
+                    alert('AI Review Complete:\n\nStrengths: Good structure, clear experience\nAreas to Improve: Add more metrics to quantify achievements\nScore: 8/10');
+                }, 2000);
+            });
         });
+
+        // Update preview function
+        function updatePreview() {
+            // Update name
+            const fullName = document.getElementById('full-name').value || 'John Doe';
+            document.getElementById('preview-name').textContent = fullName;
+            
+            // Update contact info
+            const email = document.getElementById('email').value || 'john@example.com';
+            const phone = document.getElementById('phone').value || '(123) 456-7890';
+            const linkedin = document.getElementById('linkedin').value || 'linkedin.com/in/johndoe';
+            document.getElementById('preview-contact').textContent = `${email} | ${phone} | ${linkedin}`;
+            
+            // Update summary
+            const summary = document.getElementById('summary').value || 'Experienced professional with 5+ years in the industry. Skilled in project management, team leadership, and data analysis. Passionate about creating efficient solutions and driving business growth.';
+            document.getElementById('preview-summary').textContent = summary;
+            
+            // Update experience
+            const experienceEntries = document.querySelectorAll('.experience-entry');
+            let experienceHTML = '';
+            experienceEntries.forEach(entry => {
+                const title = entry.querySelector('.experience-title').value || 'Job Title';
+                const company = entry.querySelector('.experience-company').value || 'Company';
+                const dates = entry.querySelector('.experience-dates').value || 'Dates';
+                const desc = entry.querySelector('.experience-desc').value || 'Responsibilities and achievements...';
+                
+                if (title || company || dates) {
+                    experienceHTML += `<p><strong>${title}</strong> | ${company} | ${dates}</p>`;
+                    if (desc) {
+                        experienceHTML += '<ul>';
+                        desc.split('\n').forEach(line => {
+                            if (line.trim()) experienceHTML += `<li>${line.trim()}</li>`;
+                        });
+                        experienceHTML += '</ul>';
+                    }
+                }
+            });
+            document.getElementById('preview-experience').innerHTML = experienceHTML || '<p>No experience added yet.</p>';
+            
+            // Update education
+            const educationEntries = document.querySelectorAll('.education-entry');
+            let educationHTML = '';
+            educationEntries.forEach(entry => {
+                const degree = entry.querySelector('.education-degree').value || 'Degree';
+                const institution = entry.querySelector('.education-institution').value || 'Institution';
+                const dates = entry.querySelector('.education-dates').value || 'Dates';
+                
+                if (degree || institution || dates) {
+                    educationHTML += `<p><strong>${degree}</strong> | ${institution} | ${dates}</p>`;
+                }
+            });
+            document.getElementById('preview-education').innerHTML = educationHTML || '<p>No education added yet.</p>';
+            
+            // Update skills
+            const skillTags = document.querySelectorAll('#skills-tags .skill-tag');
+            let skillsHTML = '';
+            skillTags.forEach(tag => {
+                skillsHTML += tag.outerHTML;
+            });
+            document.getElementById('preview-skills').innerHTML = skillsHTML || '<p>No skills added yet.</p>';
+        }
+
+        // Update template preview
+        function updatePreviewTemplate(template) {
+            const preview = document.getElementById('resume-preview');
+            
+            // Reset all template styles
+            preview.style.fontFamily = '';
+            preview.style.color = '';
+            preview.style.backgroundColor = '';
+            
+            // Apply selected template styles
+            switch(template) {
+                case 'modern':
+                    preview.style.fontFamily = '"Helvetica Neue", Arial, sans-serif';
+                    preview.style.backgroundColor = '#f8fafc';
+                    break;
+                case 'professional':
+                    preview.style.fontFamily = 'Georgia, "Times New Roman", serif';
+                    preview.style.color = '#333';
+                    break;
+                case 'creative':
+                    preview.style.backgroundColor = '#f0fdf4';
+                    break;
+                default: // clean template
+                    preview.style.fontFamily = '"Poppins", sans-serif';
+            }
+        }
+
+        // AI Suggestion Functions
+        function generateAISuggestion(type, element = null) {
+            let button, suggestionDiv, suggestionText;
+            
+            if (type === 'summary') {
+                button = document.querySelector('[onclick="generateAISuggestion(\'summary\')"]');
+                suggestionDiv = document.getElementById('summary-suggestion');
+                suggestionText = document.getElementById('summary-suggestion-text');
+                
+                button.innerHTML = '<span class="spinner"></span> Generating...';
+                
+                // Simulate AI API call
+                setTimeout(() => {
+                    button.innerHTML = 'Get AI Suggestion';
+                    suggestionText.textContent = getAISummarySuggestion();
+                    suggestionDiv.style.display = 'block';
+                }, 1500);
+            } 
+            else if (type === 'experience' && element) {
+                const entry = element.closest('.experience-entry');
+                button = element;
+                suggestionDiv = entry.querySelector('.ai-suggestions');
+                suggestionText = entry.querySelector('.experience-suggestion-text');
+                
+                button.innerHTML = '<span class="spinner"></span> Generating...';
+                
+                // Get current experience details
+                const title = entry.querySelector('.experience-title').value || 'your position';
+                const company = entry.querySelector('.experience-company').value || 'your company';
+                
+                // Simulate AI API call
+                setTimeout(() => {
+                    button.innerHTML = 'Enhance with AI';
+                    suggestionText.textContent = getAIExperienceSuggestion(title, company);
+                    suggestionDiv.style.display = 'block';
+                }, 1500);
+            }
+            else if (type === 'skills') {
+                button = document.querySelector('[onclick="generateAISuggestion(\'skills\')"]');
+                suggestionDiv = document.getElementById('skills-suggestion');
+                suggestionText = document.getElementById('skills-suggestion-text');
+                
+                button.innerHTML = '<span class="spinner"></span> Generating...';
+                
+                // Simulate AI API call
+                setTimeout(() => {
+                    button.innerHTML = 'Get AI Skill Suggestions';
+                    suggestionText.textContent = getAISkillsSuggestion();
+                    suggestionDiv.style.display = 'block';
+                }, 1500);
+            }
+        }
+
+        function useAISuggestion(type, element = null) {
+            if (type === 'summary') {
+                document.getElementById('summary').value = document.getElementById('summary-suggestion-text').textContent;
+                document.getElementById('summary-suggestion').style.display = 'none';
+                updatePreview();
+            } 
+            else if (type === 'experience' && element) {
+                const entry = element.closest('.experience-entry');
+                entry.querySelector('.experience-desc').value = entry.querySelector('.experience-suggestion-text').textContent;
+                entry.querySelector('.ai-suggestions').style.display = 'none';
+                updatePreview();
+            }
+            else if (type === 'skills') {
+                const skills = document.getElementById('skills-suggestion-text').textContent.split(', ');
+                skills.forEach(skill => {
+                    if (!skillExists(skill)) {
+                        addSkillTag(skill);
+                    }
+                });
+                document.getElementById('skills-suggestion').style.display = 'none';
+                updatePreview();
+            }
+        }
+
+        function skillExists(skill) {
+            const skills = document.querySelectorAll('#skills-tags .skill-tag');
+            for (let i = 0; i < skills.length; i++) {
+                if (skills[i].textContent.trim().replace('×', '').trim() === skill.trim()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Mock AI suggestion functions (in a real app, these would call an AI API)
+        function getAISummarySuggestion() {
+            const name = document.getElementById('full-name').value || 'John Doe';
+            const experiences = document.querySelectorAll('.experience-entry');
+            let experienceText = '';
+            
+            if (experiences.length > 0) {
+                experienceText = `with ${experiences.length}+ years of experience in ${experiences[0].querySelector('.experience-title').value || 'the industry'}`;
+            }
+            
+            return `${name} is a results-driven professional ${experienceText}. Skilled in leadership, strategic planning, and cross-functional collaboration. Proven track record of delivering measurable results and driving operational excellence. Strong communicator with a passion for innovation and continuous improvement.`;
+        }
+
+        function getAIExperienceSuggestion(title, company) {
+            const actionWords = ['Led', 'Managed', 'Developed', 'Implemented', 'Optimized', 'Designed', 'Collaborated'];
+            const metrics = ['30%', '50%', '20%', '15%', '10x', '25%'];
+            const outcomes = ['efficiency', 'productivity', 'revenue', 'customer satisfaction', 'performance', 'engagement'];
+            
+            const randomAction = actionWords[Math.floor(Math.random() * actionWords.length)];
+            const randomMetric = metrics[Math.floor(Math.random() * metrics.length)];
+            const randomOutcome = outcomes[Math.floor(Math.random() * outcomes.length)];
+            
+            return `${randomAction} a team to achieve ${randomMetric} improvement in ${randomOutcome}\n` +
+                   `Collaborated with cross-functional teams to deliver projects on time and under budget\n` +
+                   `Developed and executed strategies that drove business growth and operational excellence`;
+        }
+
+        function getAISkillsSuggestion() {
+            const jobTitles = document.querySelectorAll('.experience-title');
+            let skills = ['Project Management', 'Team Leadership', 'Communication'];
+            
+            if (jobTitles.length > 0) {
+                const title = jobTitles[0].value.toLowerCase();
+                if (title.includes('developer')) {
+                    skills = ['JavaScript', 'React', 'Node.js', 'Git', 'REST APIs', 'Problem Solving'];
+                } else if (title.includes('manager')) {
+                    skills = ['Strategic Planning', 'Budget Management', 'Stakeholder Engagement', 'Process Improvement', 'Team Development'];
+                } else if (title.includes('designer')) {
+                    skills = ['UI/UX Design', 'Figma', 'Adobe Creative Suite', 'Prototyping', 'User Research', 'Wireframing'];
+                }
+            }
+            
+            return skills.join(', ');
+        }
     </script>
 </body>
 </html>

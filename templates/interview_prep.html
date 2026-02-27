@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interview Preparation</title>
+    <title>AI-Powered Interview Preparation</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Reuse the same CSS styles from dashboard.html */
+        /* Global Styles */
         * {
             margin: 0;
             padding: 0;
@@ -18,6 +18,7 @@
             background-color: #f9fafb;
             color: #333;
             padding: 20px;
+            line-height: 1.6;
         }
 
         .container {
@@ -37,8 +38,16 @@
             padding-bottom: 10px;
         }
 
+        h2 {
+            font-size: 1.8rem;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        /* Interview Intro */
         .interview-intro {
             margin-bottom: 30px;
+            position: relative;
         }
 
         .interview-intro p {
@@ -47,6 +56,29 @@
             color: #555;
         }
 
+        .ai-assistant-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .ai-assistant-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Interview Types Cards */
         .interview-types {
             display: flex;
             flex-wrap: wrap;
@@ -63,11 +95,15 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
             transition: all 0.3s;
             cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
         }
 
         .interview-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border-color: #4ade80;
         }
 
         .interview-card h3 {
@@ -76,19 +112,60 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            font-size: 1.2rem;
         }
 
         .interview-card p {
             color: #6b7280;
             font-size: 0.9rem;
+            margin-bottom: 15px;
         }
 
+        .card-icon {
+            font-size: 1.5rem;
+            background-color: #e2e8f0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #e5e7eb;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #4ade80, #3fac6c);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .difficulty {
+            font-size: 0.7rem;
+            color: #6b7280;
+        }
+
+        /* Question Categories */
         .question-categories {
             margin-bottom: 30px;
         }
 
         .category {
-            margin-bottom: 20px;
+            margin-bottom: 30px;
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
         }
 
         .category h3 {
@@ -97,14 +174,25 @@
             margin-bottom: 15px;
             padding-bottom: 5px;
             border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .question {
-            background-color: #f8fafc;
+            background-color: white;
             border-radius: 8px;
             padding: 15px;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .question:hover {
+            border-color: #4ade80;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
 
         .question-header {
@@ -116,6 +204,15 @@
         .question-text {
             font-weight: 500;
             color: #4a5568;
+            font-size: 1rem;
+        }
+
+        .toggle-answer {
+            font-size: 1.2rem;
+            color: #4ade80;
+            font-weight: bold;
+            min-width: 20px;
+            text-align: center;
         }
 
         .answer {
@@ -125,6 +222,7 @@
             margin-top: 10px;
             color: #6b7280;
             line-height: 1.6;
+            font-size: 0.95rem;
         }
 
         .answer.show {
@@ -132,33 +230,73 @@
             margin-top: 15px;
         }
 
+        .answer p {
+            margin-bottom: 10px;
+        }
+
+        .answer strong {
+            color: #4a5568;
+        }
+
+        .star-method {
+            background-color: #f0fdf4;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .star-method h4 {
+            color: #166534;
+            margin-bottom: 8px;
+        }
+
+        .star-method ul {
+            padding-left: 20px;
+        }
+
+        .star-method li {
+            margin-bottom: 5px;
+        }
+
+        /* Back Button */
         .back-btn {
             display: inline-block;
             margin-bottom: 20px;
             color: #4ade80;
             font-weight: 600;
             text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .back-btn:hover {
             text-decoration: underline;
         }
 
+        /* Practice Section */
         .practice-section {
             margin-top: 40px;
-            background-color: #f0fdf4;
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
             padding: 25px;
             border-radius: 8px;
+            border: 1px solid #bbf7d0;
+            position: relative;
+            overflow: hidden;
         }
 
         .practice-section h2 {
             color: #166534;
             margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .practice-section p {
             color: #166534;
             margin-bottom: 20px;
+            max-width: 80%;
         }
 
         .btn {
@@ -172,39 +310,160 @@
             cursor: pointer;
             transition: all 0.3s;
             box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .btn:hover {
             transform: translateY(-3px);
             box-shadow: 0 6px 15px rgba(74, 222, 128, 0.4);
         }
+
+        .ai-icon {
+            font-size: 1.2rem;
+        }
+
+        .floating-ai {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            width: 100px;
+            opacity: 0.8;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .modal h2 {
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            margin-bottom: 15px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .interview-types {
+                flex-direction: column;
+            }
+            
+            .interview-card {
+                min-width: 100%;
+            }
+            
+            .practice-section p {
+                max-width: 100%;
+            }
+            
+            .floating-ai {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
-        <h1>Interview Preparation</h1>
+        <h1>AI-Powered Interview Preparation</h1>
         
         <div class="interview-intro">
+            <button class="ai-assistant-btn" id="open-ai-assistant">
+                <span>AI Assistant</span>
+                <span>✨</span>
+            </button>
             <p>Prepare for your next job interview with our comprehensive resources. Practice common questions, learn effective strategies, and get AI-powered feedback on your answers.</p>
         </div>
 
         <div class="interview-types">
-            <div class="interview-card">
-                <h3>📞 Phone Interviews</h3>
+            <div class="interview-card" data-type="phone">
+                <div class="card-icon">📞</div>
+                <h3>Phone Interviews</h3>
                 <p>Master the art of phone interviews with our tips and practice questions.</p>
+                <div class="card-footer">
+                    <span class="difficulty">Beginner</span>
+                    <button class="start-btn">Start Practice</button>
+                </div>
             </div>
-            <div class="interview-card">
-                <h3>💻 Video Interviews</h3>
+            <div class="interview-card" data-type="video">
+                <div class="card-icon">💻</div>
+                <h3>Video Interviews</h3>
                 <p>Learn how to present yourself professionally in virtual interviews.</p>
+                <div class="card-footer">
+                    <span class="difficulty">Intermediate</span>
+                    <button class="start-btn">Start Practice</button>
+                </div>
             </div>
-            <div class="interview-card">
-                <h3>👥 In-Person Interviews</h3>
+            <div class="interview-card" data-type="in-person">
+                <div class="card-icon">👥</div>
+                <h3>In-Person Interviews</h3>
                 <p>Prepare for traditional face-to-face interviews with confidence.</p>
+                <div class="card-footer">
+                    <span class="difficulty">Advanced</span>
+                    <button class="start-btn">Start Practice</button>
+                </div>
             </div>
-            <div class="interview-card">
-                <h3>🧠 Behavioral Interviews</h3>
+            <div class="interview-card" data-type="behavioral">
+                <div class="card-icon">🧠</div>
+                <h3>Behavioral Interviews</h3>
                 <p>Practice answering behavioral questions using the STAR method.</p>
+                <div class="card-footer">
+                    <span class="difficulty">All Levels</span>
+                    <button class="start-btn">Start Practice</button>
+                </div>
             </div>
         </div>
 
@@ -212,7 +471,7 @@
             <h2>Common Interview Questions</h2>
             
             <div class="category">
-                <h3>General Questions</h3>
+                <h3><span>📋</span> General Questions</h3>
                 
                 <div class="question">
                     <div class="question-header">
@@ -222,6 +481,7 @@
                     <div class="answer">
                         <p>This is often the first question in an interview. Structure your answer by briefly covering your professional background, key skills, and what you're looking for next. Keep it concise (1-2 minutes).</p>
                         <p><strong>Example:</strong> "I'm a marketing professional with 5 years of experience specializing in digital campaigns. I've helped companies increase their online engagement by an average of 40%. I'm now looking to bring my skills in data-driven marketing to a growing company like yours."</p>
+                        <button class="ai-suggestion-btn" onclick="generateAISuggestion('tell-me-about-yourself')">Get AI-Powered Answer</button>
                     </div>
                 </div>
                 
@@ -232,12 +492,14 @@
                     </div>
                     <div class="answer">
                         <p>Show you've researched the company and connect your skills/values with theirs. Mention specific aspects that appeal to you.</p>
+                        <p><strong>Example:</strong> "I'm excited about your company's innovative approach to renewable energy solutions. My background in sustainable design aligns perfectly with your mission, and I'm particularly impressed by your recent project in urban solar integration."</p>
+                        <button class="ai-suggestion-btn" onclick="generateAISuggestion('why-work-here')">Get AI-Powered Answer</button>
                     </div>
                 </div>
             </div>
 
             <div class="category">
-                <h3>Behavioral Questions</h3>
+                <h3><span>🧩</span> Behavioral Questions</h3>
                 
                 <div class="question">
                     <div class="question-header">
@@ -245,7 +507,17 @@
                         <div class="toggle-answer">+</div>
                     </div>
                     <div class="answer">
-                        <p>Use the STAR method: Situation, Task, Action, Result. Describe a specific challenge, what you did to address it, and the positive outcome.</p>
+                        <div class="star-method">
+                            <h4>Use the STAR Method:</h4>
+                            <ul>
+                                <li><strong>Situation:</strong> Describe the context</li>
+                                <li><strong>Task:</strong> Explain your responsibility</li>
+                                <li><strong>Action:</strong> Detail what you did</li>
+                                <li><strong>Result:</strong> Share the positive outcome</li>
+                            </ul>
+                        </div>
+                        <p><strong>Example:</strong> "When our team was struggling with missed deadlines (Situation), I was responsible for improving our workflow (Task). I implemented a new project management system and daily stand-up meetings (Action), which reduced delays by 60% (Result)."</p>
+                        <button class="ai-suggestion-btn" onclick="generateAISuggestion('challenge-at-work')">Get AI-Powered Answer</button>
                     </div>
                 </div>
                 
@@ -256,12 +528,14 @@
                     </div>
                     <div class="answer">
                         <p>Highlight your teamwork and communication skills. Show how you contributed to the team's success.</p>
+                        <p><strong>Example:</strong> "In my last role, I collaborated with a cross-functional team on a product launch. I facilitated communication between departments and organized weekly sync meetings. My ability to understand different perspectives helped us launch two weeks ahead of schedule."</p>
+                        <button class="ai-suggestion-btn" onclick="generateAISuggestion('teamwork')">Get AI-Powered Answer</button>
                     </div>
                 </div>
             </div>
 
             <div class="category">
-                <h3>Technical Questions</h3>
+                <h3><span>💻</span> Technical Questions</h3>
                 
                 <div class="question">
                     <div class="question-header">
@@ -270,20 +544,59 @@
                     </div>
                     <div class="answer">
                         <p>Walk through your thought process step-by-step. Even if you don't know the exact answer, showing your problem-solving approach is valuable.</p>
+                        <p><strong>Tip:</strong> Ask clarifying questions if needed. Break down the problem into smaller parts. Explain any assumptions you're making.</p>
+                        <button class="ai-suggestion-btn" onclick="generateAISuggestion('technical-problem')">Get AI-Powered Answer</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="practice-section">
-            <h2>AI-Powered Mock Interview</h2>
-            <p>Practice your interview skills with our AI assistant. Get real-time feedback on your answers.</p>
-            <button class="btn">Start Mock Interview</button>
+            <img src="https://cdn-icons-png.flaticon.com/512/2491/2491935.png" class="floating-ai" alt="AI Assistant">
+            <h2><span>🤖</span> AI-Powered Mock Interview</h2>
+            <p>Practice your interview skills with our AI assistant. Get real-time feedback on your answers, tone, and content. The AI will analyze your responses and suggest improvements.</p>
+            <button class="btn" id="start-mock-interview">
+                <span class="ai-icon">✨</span>
+                Start Mock Interview
+            </button>
+        </div>
+    </div>
+
+    <!-- AI Assistant Modal -->
+    <div class="modal" id="ai-assistant-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>AI Interview Assistant</h2>
+            <p>I can help you prepare for your interview in several ways:</p>
+            <ul>
+                <li>Generate personalized answers to common questions</li>
+                <li>Analyze your responses and suggest improvements</li>
+                <li>Conduct a mock interview with real-time feedback</li>
+                <li>Provide tips based on your specific job role</li>
+            </ul>
+            <div class="form-group">
+                <label for="job-role">What job role are you preparing for?</label>
+                <input type="text" id="job-role" class="form-control" placeholder="e.g., Software Engineer, Marketing Manager">
+            </div>
+            <div class="form-group">
+                <label for="experience-level">Your experience level:</label>
+                <select id="experience-level" class="form-control">
+                    <option value="entry">Entry Level</option>
+                    <option value="mid">Mid Career</option>
+                    <option value="senior">Senior Level</option>
+                    <option value="executive">Executive</option>
+                </select>
+            </div>
+            <button class="btn" id="start-ai-assistant">
+                <span class="ai-icon">✨</span>
+                Start AI Assistance
+            </button>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // Toggle answer visibility
             const questions = document.querySelectorAll('.question');
             
             questions.forEach(question => {
@@ -295,7 +608,111 @@
                     toggle.textContent = answer.classList.contains('show') ? '−' : '+';
                 });
             });
+
+            // Interview card click handlers
+            const interviewCards = document.querySelectorAll('.interview-card');
+            interviewCards.forEach(card => {
+                const startBtn = card.querySelector('.start-btn');
+                
+                startBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const interviewType = card.dataset.type;
+                    startPracticeSession(interviewType);
+                });
+                
+                card.addEventListener('click', function() {
+                    const interviewType = card.dataset.type;
+                    showInterviewTips(interviewType);
+                });
+            });
+
+            // Modal functionality
+            const modal = document.getElementById('ai-assistant-modal');
+            const openBtn = document.getElementById('open-ai-assistant');
+            const closeBtn = document.querySelector('.close-modal');
+            const startMockBtn = document.getElementById('start-mock-interview');
+
+            openBtn.addEventListener('click', function() {
+                modal.style.display = 'flex';
+            });
+
+            closeBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+
+            startMockBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+                startMockInterview();
+            });
+
+            window.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+
+            // Start AI Assistant
+            document.getElementById('start-ai-assistant').addEventListener('click', function() {
+                const jobRole = document.getElementById('job-role').value || 'your target role';
+                const experienceLevel = document.getElementById('experience-level').value;
+                
+                this.innerHTML = '<span class="spinner"></span> Preparing AI Assistant...';
+                
+                // Simulate AI loading
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    startAIInterviewCoach(jobRole, experienceLevel);
+                }, 1500);
+            });
         });
+
+        // Function to start practice session
+        function startPracticeSession(type) {
+            alert(`Starting ${type} interview practice session...\n\nThis would connect to the AI practice system in a real application.`);
+            // In a real app, this would initiate an interactive practice session
+        }
+
+        // Function to show interview tips
+        function showInterviewTips(type) {
+            const tips = {
+                'phone': 'Phone Interview Tips:\n\n1. Find a quiet space\n2. Smile - it changes your tone\n3. Have notes handy\n4. Stand up for better energy\n5. Practice with a friend first',
+                'video': 'Video Interview Tips:\n\n1. Test your tech beforehand\n2. Ensure good lighting\n3. Look at the camera, not the screen\n4. Dress professionally\n5. Minimize background distractions',
+                'in-person': 'In-Person Interview Tips:\n\n1. Arrive 10-15 minutes early\n2. Bring extra copies of your resume\n3. Prepare questions to ask\n4. Mind your body language\n5. Send a thank-you note after',
+                'behavioral': 'Behavioral Interview Tips:\n\n1. Use the STAR method\n2. Prepare 5-6 stories\n3. Quantify your achievements\n4. Be specific, not general\n5. Practice aloud'
+            };
+            
+            alert(tips[type] || 'Interview tips for this type will be displayed here.');
+        }
+
+        // Function to start mock interview
+        function startMockInterview() {
+            const mockInterviewBtn = document.getElementById('start-mock-interview');
+            mockInterviewBtn.innerHTML = '<span class="spinner"></span> Connecting to AI...';
+            
+            // Simulate AI connection
+            setTimeout(() => {
+                mockInterviewBtn.innerHTML = '<span class="ai-icon">✨</span> Start Mock Interview';
+                alert('AI Mock Interview Started!\n\nThe AI would now ask you questions and provide real-time feedback in a real application.');
+            }, 2000);
+        }
+
+        // Function to start AI coach
+        function startAIInterviewCoach(jobRole, experienceLevel) {
+            alert(`AI Interview Coach activated for ${experienceLevel} ${jobRole} position.\n\nThe AI would now provide personalized guidance based on your career level and target role.`);
+        }
+
+        // Function to generate AI suggestions
+        function generateAISuggestion(questionType) {
+            const suggestions = {
+                'tell-me-about-yourself': `Here's an AI-generated answer:\n\n"I'm a ${document.getElementById('job-role')?.value || 'professional'} with ${document.getElementById('experience-level')?.value === 'entry' ? 'recent education' : 'X years of experience'} in [industry]. My strengths include [key skill 1], [key skill 2], and [key skill 3]. I'm particularly proud of [specific achievement], where I [quantifiable result]. I'm excited about this opportunity because [specific reason related to company]."`,
+                'why-work-here': `AI suggestion:\n\n"I'm drawn to your company because of your innovative work in [specific area]. My skills in [relevant skill] align well with your current projects like [specific project]. Your company culture of [specific value] resonates with me because [personal connection]. I'm excited by the opportunity to contribute to [specific team/goal] while growing my expertise in [relevant area]."`,
+                'challenge-at-work': `AI-generated STAR response:\n\nSituation: When our [specific system/process] was causing [specific problem]\nTask: I was responsible for [specific responsibility]\nAction: I implemented [specific solution] by [steps taken]\nResult: This led to [quantifiable improvement] in [metric] within [timeframe]."`,
+                'teamwork': `AI suggestion:\n\n"In my role at [Company], I collaborated with [team members] on [project]. My contribution included [specific actions]. By [specific teamwork behavior], we achieved [result]. This experience taught me [lesson] about effective collaboration."`,
+                'technical-problem': `AI approach suggestion:\n\n1. Clarify requirements by asking [relevant questions]\n2. Break down into components: [component 1], [component 2]\n3. Consider [relevant frameworks/methodologies]\n4. Propose solution with trade-off analysis\n5. Suggest testing/validation approach\n\nEven without complete knowledge, this structured approach demonstrates problem-solving skills."`
+            };
+            
+            alert(suggestions[questionType] || 'AI suggestion for this question will be generated here.');
+        }
     </script>
 </body>
 </html>

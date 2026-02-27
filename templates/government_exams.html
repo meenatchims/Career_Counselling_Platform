@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pondicherry Government Exam Finder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #f39c12;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --light: #f8f9fa;
+            --dark: #333;
+            --gray: #6b7280;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #003366, #0066cc);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+
+        .tagline {
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin: 2rem auto;
+        }
+
+        .search-section h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.2);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #003366, #0066cc);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 51, 102, 0.3);
+        }
+
+        /* Exam Cards */
+        .exam-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .exam-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid #0066cc;
+        }
+
+        .exam-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .exam-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, var(--accent), #e67e22);
+            color: white;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-radius: 20px;
+        }
+
+        .exam-content {
+            padding: 1.5rem;
+        }
+
+        .exam-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .exam-department {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .exam-salary {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 1rem;
+        }
+
+        .exam-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            color: var(--gray);
+        }
+
+        .meta-item i {
+            margin-right: 0.5rem;
+            color: #0066cc;
+        }
+
+        .exam-deadline {
+            background-color: #fffaf0;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .exam-description {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .exam-eligibility {
+            background-color: #f0f8ff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .eligibility-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .eligibility-list {
+            list-style-type: none;
+        }
+
+        .eligibility-list li {
+            margin-bottom: 0.3rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .eligibility-list li:before {
+            content: "•";
+            color: #0066cc;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .exam-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #003366, #0066cc);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 51, 102, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            color: var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .results-count {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0066cc;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .exam-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-file-alt"></i>
+                <span>Pondicherry Government Exam Finder</span>
+            </div>
+            <p class="tagline">Find government exams available in Puducherry</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Exam Search Section -->
+        <section class="search-section">
+            <h2>Find Government Exams in Pondicherry</h2>
+            <form class="search-form" id="examSearch">
+                <div class="form-group">
+                    <label for="age" class="form-label">Your Age</label>
+                    <input type="number" class="form-control" id="age" min="18" max="60" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="education" class="form-label">Highest Qualification</label>
+                    <select class="form-control" id="education" required>
+                        <option value="">Select your qualification</option>
+                        <option value="10th">10th Standard</option>
+                        <option value="12th">12th Standard</option>
+                        <option value="ug">Undergraduate Degree</option>
+                        <option value="pg">Postgraduate Degree</option>
+                        <option value="phd">PhD</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-control" id="category" required>
+                        <option value="">Select your category</option>
+                        <option value="General">General</option>
+                        <option value="OBC">OBC</option>
+                        <option value="SC">SC</option>
+                        <option value="ST">ST</option>
+                        <option value="EWS">EWS</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sector" class="form-label">Preferred Sector</label>
+                    <select class="form-control" id="sector" required>
+                        <option value="">Select preferred sector</option>
+                        <option value="Education">Education</option>
+                        <option value="Police">Police</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Administration">Administration</option>
+                        <option value="Technical">Technical</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-search"></i> Find Exams
+                </button>
+            </form>
+        </section>
+
+        <!-- Loading State -->
+        <div class="loading" id="loadingIndicator">
+            <div class="loading-spinner"></div>
+            <p>Finding exams for you...</p>
+        </div>
+
+        <!-- Exam Results -->
+        <section class="results-section" id="resultsSection">
+            <div class="results-header">
+                <div>
+                    <h3 class="results-title">Available Government Exams</h3>
+                    <p class="results-count" id="resultsCount">For candidates in Pondicherry</p>
+                </div>
+            </div>
+            
+            <div class="exam-grid" id="examGrid">
+                <!-- Exam cards will be inserted here -->
+            </div>
+        </section>
+
+        <!-- No Results State -->
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>No government exams found matching your criteria</h3>
+            <p>Try adjusting your search filters or check back later for new opportunities.</p>
+            <button class="btn-primary" style="margin-top: 1rem;" onclick="resetSearch()">
+                <i class="fas fa-redo"></i> Try Again
+            </button>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('examSearch');
+            const resultsSection = document.getElementById('resultsSection');
+            const examGrid = document.getElementById('examGrid');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const noResults = document.getElementById('noResults');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const age = parseInt(document.getElementById('age').value);
+                const education = document.getElementById('education').value;
+                const category = document.getElementById('category').value;
+                const sector = document.getElementById('sector').value;
+                
+                // Show loading state
+                loadingIndicator.style.display = 'block';
+                resultsSection.style.display = 'none';
+                noResults.style.display = 'none';
+                
+                // Simulate search delay
+                setTimeout(() => {
+                    // Filter exams based on user input
+                    const filteredExams = filterExams(age, education, category, sector);
+                    
+                    // Display results
+                    if (filteredExams.length > 0) {
+                        displayExams(filteredExams);
+                        resultsSection.style.display = 'block';
+                    } else {
+                        noResults.style.display = 'block';
+                    }
+                    
+                    // Hide loading indicator
+                    loadingIndicator.style.display = 'none';
+                }, 1500);
+            });
+            
+            // Function to filter exams
+            function filterExams(age, education, category, sector) {
+                let exams = getPondicherryExams();
+                
+                // Filter by age
+                exams = exams.filter(exam => 
+                    age >= exam.age_min && age <= exam.age_max
+                );
+                
+                // Filter by education
+                if (education) {
+                    exams = exams.filter(exam => 
+                        exam.qualification === education || 
+                        (exam.qualification === 'ug' && ['ug', 'pg', 'phd'].includes(education)) ||
+                        (exam.qualification === 'pg' && ['pg', 'phd'].includes(education))
+                    );
+                }
+                
+                // Filter by category
+                if (category) {
+                    exams = exams.filter(exam => 
+                        exam.categories.includes(category)
+                    );
+                }
+                
+                // Filter by sector
+                if (sector) {
+                    exams = exams.filter(exam => 
+                        exam.sector === sector
+                    );
+                }
+                
+                return exams;
+            }
+            
+            // Function to display exams
+            function displayExams(exams) {
+                examGrid.innerHTML = '';
+                
+                exams.forEach(exam => {
+                    const card = createExamCard(exam);
+                    examGrid.appendChild(card);
+                });
+                
+                document.getElementById('resultsCount').textContent = 
+                    `Found ${exams.length} government exams in Pondicherry`;
+            }
+            
+            // Function to create exam card
+            function createExamCard(exam) {
+                const card = document.createElement('div');
+                card.className = 'exam-card';
+                
+                // Format eligibility list
+                const eligibilityList = exam.eligibility.map(item => 
+                    `<li>${item}</li>`
+                ).join('');
+                
+                // Format salary/benefits
+                let salaryInfo = exam.salary || "As per government norms";
+                
+                card.innerHTML = `
+                    <div class="exam-content">
+                        <h3 class="exam-title">${exam.name}</h3>
+                        <p class="exam-department">Department: ${exam.department}</p>
+                        <p class="exam-salary">Salary: ${salaryInfo}</p>
+                        
+                        <div class="exam-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-user"></i>
+                                <span>Age: ${exam.age_min}-${exam.age_max} years</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>Qualification: ${exam.qualificationDisplay}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-tag"></i>
+                                <span>Sector: ${exam.sector}</span>
+                            </div>
+                        </div>
+                        
+                        <span class="exam-deadline">Last Date: ${exam.deadline}</span>
+                        
+                        <div class="exam-eligibility">
+                            <div class="eligibility-title">Eligibility Criteria:</div>
+                            <ul class="eligibility-list">
+                                ${eligibilityList}
+                            </ul>
+                        </div>
+                        
+                        <p class="exam-description">
+                            ${exam.description}
+                        </p>
+                        
+                        <div class="exam-actions">
+                            <a href="${exam.applyLink}" target="_blank" class="action-btn btn-primary">
+                                <i class="fas fa-external-link-alt"></i> Apply Now
+                            </a>
+                            <button class="action-btn btn-secondary" onclick="saveExam('${exam.name}')">
+                                <i class="fas fa-bookmark"></i> Save
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                return card;
+            }
+            
+            // Function to save exam
+            function saveExam(examName) {
+                alert(`Saved ${examName} to your favorites`);
+                // Here you would typically save to localStorage or send to a backend
+            }
+            
+            // Function to reset search
+            function resetSearch() {
+                form.reset();
+                noResults.style.display = 'none';
+            }
+            
+            // Pondicherry-specific exams database with proper links
+            function getPondicherryExams() {
+                return [
+                    {
+                        name: "Pondicherry Civil Service Exam",
+                        department: "Puducherry Public Service Commission",
+                        sector: "Administration",
+                        qualification: "ug",
+                        qualificationDisplay: "UG Degree",
+                        age_min: 21,
+                        age_max: 32,
+                        categories: ["General", "OBC", "SC", "ST", "EWS"],
+                        salary: "₹56,100 - ₹1,77,500 per month",
+                        deadline: "15 October 2024",
+                        description: "Recruitment for various administrative positions in the Puducherry government.",
+                        eligibility: [
+                            "Must be a citizen of India",
+                            "Bachelor's degree from recognized university",
+                            "Age relaxation for reserved categories as per norms",
+                            "Knowledge of Tamil desirable"
+                        ],
+                        applyLink: "https://ppsc.py.gov.in/current-recruitment"
+                    },
+                    {
+                        name: "Pondicherry Police Constable Recruitment",
+                        department: "Puducherry Police Department",
+                        sector: "Police",
+                        qualification: "10th",
+                        qualificationDisplay: "10th Pass",
+                        age_min: 18,
+                        age_max: 25,
+                        categories: ["General", "OBC", "SC", "ST", "EWS"],
+                        salary: "₹21,700 - ₹69,100 per month",
+                        deadline: "30 September 2024",
+                        description: "Recruitment for constables in Puducherry Police Department.",
+                        eligibility: [
+                            "Height: 170 cm for men, 157 cm for women",
+                            "Chest: 81-86 cm for men (with expansion)",
+                            "Physical endurance test required",
+                            "No criminal record"
+                        ],
+                        applyLink: "https://police.py.gov.in/recruitment/current-openings"
+                    },
+                    {
+                        name: "Pondicherry TET (Teacher Eligibility Test)",
+                        department: "Department of Education",
+                        sector: "Education",
+                        qualification: "ug",
+                        qualificationDisplay: "UG Degree with B.Ed",
+                        age_min: 21,
+                        age_max: 40,
+                        categories: ["General", "OBC", "SC", "ST", "EWS"],
+                        salary: "₹35,000 - ₹1,12,400 per month",
+                        deadline: "20 November 2024",
+                        description: "Teacher eligibility test for recruitment in Puducherry government schools.",
+                        eligibility: [
+                            "Bachelor's degree with minimum 50% marks",
+                            "B.Ed degree mandatory",
+                            "CTET/TET qualified candidates preferred",
+                            "Proficiency in Tamil and English"
+                        ],
+                        applyLink: "https://education.py.gov.in/teacher-recruitment"
+                    },
+                    {
+                        name: "Pondicherry Medical Officer Recruitment",
+                        department: "Health Department",
+                        sector: "Healthcare",
+                        qualification: "pg",
+                        qualificationDisplay: "MBBS with PG Degree",
+                        age_min: 22,
+                        age_max: 45,
+                        categories: ["General", "OBC", "SC", "ST", "EWS"],
+                        salary: "₹1,00,000 - ₹1,50,000 per month",
+                        deadline: "10 December 2024",
+                        description: "Recruitment of medical officers for government hospitals in Puducherry.",
+                        eligibility: [
+                            "MBBS degree from recognized institution",
+                            "Postgraduate degree in relevant specialty",
+                            "Valid medical registration certificate",
+                            "Experience preferred but not mandatory"
+                        ],
+                        applyLink: "https://health.py.gov.in/doctor-recruitment"
+                    },
+                    {
+                        name: "Pondicherry Engineering Services Exam",
+                        department: "Public Works Department",
+                        sector: "Technical",
+                        qualification: "ug",
+                        qualificationDisplay: "BE/B.Tech",
+                        age_min: 21,
+                        age_max: 35,
+                        categories: ["General", "OBC", "SC", "ST", "EWS"],
+                        salary: "₹47,600 - ₹1,51,100 per month",
+                        deadline: "5 January 2025",
+                        description: "Recruitment for junior engineers in various government departments.",
+                        eligibility: [
+                            "Engineering degree in relevant discipline",
+                            "Knowledge of CAD software preferred",
+                            "Puducherry domicile preferred",
+                            "Valid GATE score may be required"
+                        ],
+                        applyLink: "https://pwd.py.gov.in/engineering-recruitment"
+                    },
+                    {
+                        name: "Pondicherry Secretariat Assistant Exam",
+                        department: "General Administration Department",
+                        sector: "Administration",
+                        qualification: "ug",
+                        qualificationDisplay: "UG Degree",
+                        age_min: 18,
+                        age_max: 35,
+                        categories: ["General", "OBC", "SC", "ST", "EWS"],
+                        salary: "₹25,500 - ₹81,100 per month",
+                        deadline: "15 August 2024",
+                        description: "Recruitment for assistant positions in Puducherry Secretariat.",
+                        eligibility: [
+                            "Typing speed of 30 wpm in English or Tamil",
+                            "Computer proficiency required",
+                            "Good communication skills",
+                            "Knowledge of office procedures"
+                        ],
+                        applyLink: "https://py.gov.in/secretariat-recruitment"
+                    },
+                    {
+                        name: "Pondicherry Staff Nurse Exam",
+                        department: "Health Department",
+                        sector: "Healthcare",
+                        qualification: "ug",
+                        qualificationDisplay: "B.Sc Nursing",
+                        age_min: 21,
+                        age_max: 40,
+                        categories: ["General", "OBC", "SC", "ST", "EWS"],
+                        salary: "₹35,000 - ₹1,12,400 per month",
+                        deadline: "30 October 2024",
+                        description: "Recruitment for staff nurses in government hospitals and health centers.",
+                        eligibility: [
+                            "B.Sc Nursing or Diploma in Nursing",
+                            "Registered with Nursing Council",
+                            "Minimum 1 year experience preferred",
+                            "Fluency in Tamil required"
+                        ],
+                        applyLink: "https://health.py.gov.in/nursing-recruitment"
+                    },
+                    {
+                        name: "Pondicherry Cooperative Society Exam",
+                        department: "Cooperation Department",
+                        sector: "Other",
+                        qualification: "ug",
+                        qualificationDisplay: "UG Degree",
+                        age_min: 21,
+                        age_max: 35,
+                        categories: ["General", "OBC", "SC", "ST", "EWS"],
+                        salary: "₹29,200 - ₹92,300 per month",
+                        deadline: "12 September 2024",
+                        description: "Recruitment for various positions in cooperative societies of Puducherry.",
+                        eligibility: [
+                            "Knowledge of cooperative laws preferred",
+                            "Basic computer skills required",
+                            "Accounting knowledge beneficial",
+                            "Puducherry residents given preference"
+                        ],
+                        applyLink: "https://cooperation.py.gov.in/current-recruitment"
+                    }
+                ];
+            }
+        });
+    </script>
+</body>
+</html>

@@ -703,18 +703,19 @@
                         <span>Dashboard</span>
                     </a>
                 </div>
-                <div class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-chart-line"></i>
-                        <span>Scholarships</span>
-                    </a>
-                </div>
-                <div class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="fas fa-file-alt"></i>
-                        <span>Government Exams</span>
-                    </a>
-                </div>
+                <!-- In the nav-menu section of dashboard.html, update these links -->
+               <div class="nav-item">
+               <a href="{{ url_for('scholarships') }}" class="nav-link">
+               <i class="fas fa-graduation-cap"></i>
+               <span>Scholarships</span>
+                 </a>
+               </div>
+            <div class="nav-item">
+              <a href="{{ url_for('government_exams') }}" class="nav-link">
+               <i class="fas fa-file-contract"></i>
+                 <span>Government Exams</span>
+               </a>
+             </div>
             </nav>
 
             <div class="logout-btn">
@@ -746,7 +747,9 @@
                             <p>Evaluate your skills and interests</p>
                         </div>
                     </div>
-                    <div class="card-link">Take Assessment <i class="fas fa-arrow-right"></i></div>
+                    <a href="{{ url_for('career_assessment') }}" class="card-link">
+                        Take Assessment <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
                 
                 <div class="card">
@@ -759,7 +762,9 @@
                             <p>Create a professional resume</p>
                         </div>
                     </div>
-                    <div class="card-link">Build Resume <i class="fas fa-arrow-right"></i></div>
+                    <a href="{{ url_for('resume_builder') }}" class="card-link">
+                        Build Resume <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
                 
                 <div class="card">
@@ -772,7 +777,9 @@
                             <p>Practice interview questions</p>
                         </div>
                     </div>
-                    <div class="card-link">Start Practice <i class="fas fa-arrow-right"></i></div>
+                    <a href="{{ url_for('interview_prep') }}" class="card-link">
+                        Start Practice <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
                 
                 <div class="card">
@@ -783,12 +790,14 @@
                         <div>
                             <h3>Job Search</h3>
                             <p>Find your dream job</p>
-                            <br>
                         </div>
                     </div>
-                    <div class="card-link">Search Jobs <i class="fas fa-arrow-right"></i></div>
+                    <a href="{{ url_for('job_search') }}" class="card-link">
+                        Search Jobs <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
             </div>
+            
 
             <!-- Centered Assessment Button -->
             <div class="assessment-button-container">
@@ -813,7 +822,6 @@
                         <label for="education" class="form-label">Education Level</label>
                         <select class="form-control" id="education" name="education" required>
                             <option value="">Select your education level</option>
-                            <option value="High School">High School</option>
                             <option value="Associate's Degree">Associate's Degree</option>
                             <option value="Bachelor's Degree">Bachelor's Degree</option>
                             <option value="Master's Degree">Master's Degree</option>

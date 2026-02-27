@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 import os
 import re
-
+from functools import wraps
 app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'your-secret-key-here')
 
@@ -41,12 +41,22 @@ class CareerAssessment(db.Model):
     work_life_balance = db.Column(db.Integer)
     salary_importance = db.Column(db.Integer)
     location_preference = db.Column(db.String(100))
-    recommendations = db.Column(db.String(2000))  # Increased size for AI responses
+    recommendations = db.Column(db.String(2000))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 # Create tables
 with app.app_context():
     db.create_all()
+
+# Login required decorator
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash('Please login to access this page.', 'warning')
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
 
 # Routes
 @app.route('/')
@@ -61,16 +71,13 @@ def register():
         password = request.form['password']
         full_name = request.form['full_name']
         
-        # Check if user exists
         existing_user = User.query.filter_by(username=username).first()
         if existing_user:
             flash('Username already exists', 'danger')
             return redirect(url_for('register'))
         
-        # Hash password
         hashed_password = generate_password_hash(password)
         
-        # Create new user
         new_user = User(
             username=username,
             email=email,
@@ -107,19 +114,24 @@ def login():
     return render_template('login.html')
 
 @app.route('/logout')
+@login_required
 def logout():
     session.clear()
     flash('You have been logged out', 'info')
     return redirect(url_for('index'))
 
 @app.route('/dashboard')
+@login_required
 def dashboard():
-    if 'user_id' not in session:
-        flash('Please login to access dashboard', 'warning')
-        return redirect(url_for('login'))
-    
-    # Get user's career assessments if any
     assessments = CareerAssessment.query.filter_by(user_id=session['user_id']).order_by(CareerAssessment.created_at.desc()).all()
+    
+    # Convert assessments recommendations from JSON string to Python objects
+    for assessment in assessments:
+        if assessment.recommendations:
+            try:
+                assessment.recommendations = json.loads(assessment.recommendations)
+            except json.JSONDecodeError:
+                assessment.recommendations = []
     
     return render_template('dashboard.html', 
                          username=session['username'],
@@ -127,76 +139,108 @@ def dashboard():
                          email=session['email'],
                          assessments=assessments)
 
-@app.route('/career-assessment', methods=['GET', 'POST'])
+@app.route('/career-assessment', methods=['POST'])
+@login_required
 def career_assessment():
-    if 'user_id' not in session:
-        flash('Please login to take assessment', 'warning')
-        return redirect(url_for('login'))
-    
-    if request.method == 'POST':
-        try:
-            # Process form data
-            education_level = request.form['education']
-            experience = request.form['experience']
-            skills = request.form.getlist('skills')
-            interests = request.form['interests']
-            work_life_balance = request.form['workLifeBalance']
-            salary_importance = request.form['salaryImportance']
-            location_preference = request.form['location']
-            
-            # Generate AI recommendations
-            recommendations = generate_ai_recommendations(
-                education_level,
-                experience,
-                skills,
-                interests,
-                work_life_balance,
-                salary_importance,
-                location_preference
-            )
-            
-            # Save assessment to database
-            new_assessment = CareerAssessment(
-                user_id=session['user_id'],
-                skills=",".join(skills),
-                interests=interests,
-                education_level=education_level,
-                experience=experience,
-                work_life_balance=work_life_balance,
-                salary_importance=salary_importance,
-                location_preference=location_preference,
-                recommendations=json.dumps(recommendations)  # Store as JSON string
-            )
-            
-            db.session.add(new_assessment)
-            db.session.commit()
-            
-            flash('Career assessment completed successfully!', 'success')
-            return redirect(url_for('dashboard'))
-        
-        except Exception as e:
-            flash(f'Error generating recommendations: {str(e)}', 'danger')
-            return redirect(url_for('dashboard'))
-    
-    return render_template('dashboard.html')
-
-def clean_json_response(text):
-    """Clean and extract JSON from potentially malformed AI response"""
     try:
-        # Try to find JSON in the text
+        education_level = request.form['education']
+        experience = request.form['experience']
+        skills = request.form.getlist('skills')
+        interests = request.form['interests']
+        work_life_balance = request.form['workLifeBalance']
+        salary_importance = request.form['salaryImportance']
+        location_preference = request.form['location']
+        
+        recommendations = generate_ai_recommendations(
+            education_level,
+            experience,
+            skills,
+            interests,
+            work_life_balance,
+            salary_importance,
+            location_preference
+        )
+        
+        new_assessment = CareerAssessment(
+            user_id=session['user_id'],
+            skills=",".join(skills),
+            interests=interests,
+            education_level=education_level,
+            experience=experience,
+            work_life_balance=work_life_balance,
+            salary_importance=salary_importance,
+            location_preference=location_preference,
+            recommendations=json.dumps(recommendations)
+        )
+        
+        db.session.add(new_assessment)
+        db.session.commit()
+        
+        flash('Career assessment completed successfully!', 'success')
+        return redirect(url_for('dashboard'))
+    
+    except Exception as e:
+        flash(f'Error generating recommendations: {str(e)}', 'danger')
+        return redirect(url_for('dashboard'))
+
+# Additional Feature Routes
+@app.route('/scholarships')
+@login_required
+def scholarships():
+    return render_template('scholarships.html')
+
+@app.route('/government-exams')
+@login_required
+def government_exams():
+    return render_template('government_exams.html')
+
+@app.route('/resume-builder')
+@login_required
+def resume_builder():
+    return render_template('resume_builder.html')
+
+@app.route('/interview-prep')
+@login_required
+def interview_prep():
+    return render_template('interview_prep.html')
+
+@app.route('/job-search')
+@login_required
+def job_search():
+    return render_template('job_search.html')
+
+# API endpoint
+@app.route('/api/assess-career', methods=['POST'])
+@login_required
+def api_assess_career():
+    try:
+        data = request.get_json()
+        recommendations = generate_ai_recommendations(
+            data.get('education'),
+            data.get('experience'),
+            data.get('skills', []),
+            data.get('interests'),
+            data.get('workLifeBalance'),
+            data.get('salaryImportance'),
+            data.get('location')
+        )
+        return jsonify({'recommendations': recommendations})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+# Helper functions
+def clean_json_response(text):
+    try:
         json_str = re.search(r'\{.*\}', text, re.DOTALL).group(0)
-        # Remove markdown code blocks if present
         json_str = json_str.replace('```json', '').replace('```', '')
         return json.loads(json_str)
     except (AttributeError, json.JSONDecodeError):
-        # If extraction fails, try parsing the whole text
         try:
             return json.loads(text)
         except json.JSONDecodeError:
             raise ValueError("Unable to parse AI response as JSON")
 
 def generate_ai_recommendations(education, experience, skills, interests, work_life, salary, location):
-    """Generate career recommendations using Gemini AI"""
     try:
         prompt = f"""Act as a professional career counselor. Based on the following profile:
 - Education: {education}
@@ -217,118 +261,68 @@ Provide 3 detailed career recommendations in JSON format with these fields for e
 - learning_resources: List of resources to acquire needed skills
 - next_steps: Actionable steps to pursue this career
 
-Return only valid JSON with a 'recommendations' array containing the 3 career options. 
-Example format:
-{{
-  "recommendations": [
-    {{
-      "title": "Software Engineer",
-      "match_score": 85,
-      "description": "This career matches well because...",
-      "salary_range": "$80,000 - $120,000",
-      "growth_outlook": "Excellent growth potential",
-      "required_skills": ["Programming", "Problem Solving"],
-      "learning_resources": ["Codecademy", "LeetCode"],
-      "next_steps": "Build 2-3 portfolio projects"
-    }}
-  ]
-}}
-"""
+Return only valid JSON with a 'recommendations' array containing the 3 career options."""
         
         response = model.generate_content(prompt)
-        print("Raw AI Response:", response.text)  # Debugging
-        
-        # Parse the response
-        try:
-            result = clean_json_response(response.text)
-            return result.get('recommendations', [])
-        except json.JSONDecodeError as e:
-            print(f"JSON parsing error: {e}")
-            # Fallback to simple recommendations if JSON parsing fails
-            return generate_simple_recommendations(skills)
+        result = clean_json_response(response.text)
+        return result.get('recommendations', [])
             
     except Exception as e:
         print(f"AI Error: {str(e)}")
-        # Fallback to simple recommendations if AI fails
         return generate_simple_recommendations(skills)
 
 def generate_simple_recommendations(skills):
-    """Fallback recommendation system when AI fails"""
     recommendations = []
     
     if any(skill.lower() in ['programming', 'coding', 'software', 'developer'] for skill in skills):
         recommendations.append({
             'title': 'Software Developer',
             'match_score': 90,
-            'description': 'Develop software applications and systems based on requirements.',
+            'description': 'Develop software applications and systems.',
             'salary_range': '$70,000 - $150,000',
-            'growth_outlook': 'Excellent (22% growth projected)',
-            'required_skills': ['Programming languages', 'Problem solving', 'Algorithms'],
-            'learning_resources': ['Codecademy', 'freeCodeCamp', 'The Odin Project'],
-            'next_steps': 'Build 2-3 portfolio projects and contribute to open source'
+            'growth_outlook': 'Excellent (22% growth)',
+            'required_skills': ['Programming', 'Problem solving'],
+            'learning_resources': ['Codecademy', 'freeCodeCamp'],
+            'next_steps': 'Build portfolio projects'
         })
     
     if any(skill.lower() in ['design', 'art', 'creative', 'ui', 'ux'] for skill in skills):
         recommendations.append({
             'title': 'UX/UI Designer',
             'match_score': 85,
-            'description': 'Design user interfaces and experiences for digital products.',
+            'description': 'Design user interfaces and experiences.',
             'salary_range': '$65,000 - $120,000',
-            'growth_outlook': 'Strong (15% growth projected)',
-            'required_skills': ['User research', 'Wireframing', 'Prototyping'],
-            'learning_resources': ['Figma tutorials', 'Google UX Design Certificate'],
-            'next_steps': 'Create a portfolio with 3 case studies'
+            'growth_outlook': 'Strong (15% growth)',
+            'required_skills': ['User research', 'Wireframing'],
+            'learning_resources': ['Figma tutorials'],
+            'next_steps': 'Create portfolio with case studies'
         })
     
     if any(skill.lower() in ['writing', 'communication', 'content'] for skill in skills):
         recommendations.append({
             'title': 'Content Writer',
             'match_score': 80,
-            'description': 'Create written content for websites, blogs, and marketing materials.',
+            'description': 'Create written content for digital media.',
             'salary_range': '$45,000 - $90,000',
-            'growth_outlook': 'Steady (8% growth projected)',
-            'required_skills': ['Writing', 'Research', 'SEO'],
-            'learning_resources': ['Grammarly', 'HubSpot Content Marketing Course'],
-            'next_steps': 'Start a blog and create writing samples'
+            'growth_outlook': 'Steady (8% growth)',
+            'required_skills': ['Writing', 'Research'],
+            'learning_resources': ['Grammarly'],
+            'next_steps': 'Start a blog'
         })
     
-    # Ensure we always return 3 recommendations
     while len(recommendations) < 3:
         recommendations.append({
             'title': 'Career Counselor',
             'match_score': 75,
-            'description': 'Help others navigate career choices and professional development.',
+            'description': 'Help others with career choices.',
             'salary_range': '$45,000 - $80,000',
-            'growth_outlook': 'Stable (6% growth projected)',
-            'required_skills': ['Active listening', 'Assessment tools', 'Career coaching'],
-            'learning_resources': ['NCDA certification programs', 'Career Development Handbook'],
-            'next_steps': 'Volunteer for career counseling services'
+            'growth_outlook': 'Stable (6% growth)',
+            'required_skills': ['Active listening'],
+            'learning_resources': ['NCDA certification'],
+            'next_steps': 'Volunteer for counseling'
         })
     
-    return recommendations[:3]  # Return exactly 3 recommendations
-
-# API endpoint for AJAX requests
-@app.route('/api/assess-career', methods=['POST'])
-def api_assess_career():
-    if 'user_id' not in session:
-        return jsonify({'error': 'Authentication required'}), 401
-    
-    try:
-        data = request.get_json()
-        recommendations = generate_ai_recommendations(
-            data.get('education'),
-            data.get('experience'),
-            data.get('skills', []),
-            data.get('interests'),
-            data.get('workLifeBalance'),
-            data.get('salaryImportance'),
-            data.get('location')
-        )
-        
-        return jsonify({'recommendations': recommendations})
-    
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    return recommendations[:3]
 
 if __name__ == '__main__':
     app.run(debug=True)

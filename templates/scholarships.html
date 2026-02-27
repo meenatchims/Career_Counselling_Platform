@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pondicherry Scholarship Finder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #f39c12;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --light: #f8f9fa;
+            --dark: #333;
+            --gray: #6b7280;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #003366, #0066cc);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+
+        .tagline {
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin: 2rem auto;
+        }
+
+        .search-section h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.2);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #003366, #0066cc);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 51, 102, 0.3);
+        }
+
+        /* Scholarship Cards */
+        .scholarship-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .scholarship-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid #0066cc;
+        }
+
+        .scholarship-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .scholarship-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, var(--accent), #e67e22);
+            color: white;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-radius: 20px;
+        }
+
+        .scholarship-content {
+            padding: 1.5rem;
+        }
+
+        .scholarship-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .scholarship-provider {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .scholarship-amount {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 1rem;
+        }
+
+        .scholarship-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            color: var(--gray);
+        }
+
+        .meta-item i {
+            margin-right: 0.5rem;
+            color: #0066cc;
+        }
+
+        .scholarship-deadline {
+            background-color: #fffaf0;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .scholarship-description {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .scholarship-eligibility {
+            background-color: #f0f8ff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .eligibility-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .eligibility-list {
+            list-style-type: none;
+        }
+
+        .eligibility-list li {
+            margin-bottom: 0.3rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .eligibility-list li:before {
+            content: "•";
+            color: #0066cc;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .scholarship-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #003366, #0066cc);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 51, 102, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            color: var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .results-count {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0066cc;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .scholarship-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Pondicherry Scholarship Finder</span>
+            </div>
+            <p class="tagline">Find scholarships available for students in Puducherry</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Scholarship Search Section -->
+        <section class="search-section">
+            <h2>Find Scholarships in Pondicherry</h2>
+            <form class="search-form" id="scholarshipSearch">
+                <div class="form-group">
+                    <label for="study-level" class="form-label">Study Level</label>
+                    <select class="form-control" id="study-level" required>
+                        <option value="">Select your education level</option>
+                        <option value="school">School (Class 1-12)</option>
+                        <option value="undergraduate">Undergraduate (UG)</option>
+                        <option value="postgraduate">Postgraduate (PG)</option>
+                        <option value="phd">PhD/Research</option>
+                        <option value="diploma">Diploma/Certificate</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="field" class="form-label">Field of Study</label>
+                    <select class="form-control" id="field">
+                        <option value="">Any Field</option>
+                        <option value="engineering">Engineering & Technology</option>
+                        <option value="medical">Medical & Health Sciences</option>
+                        <option value="science">Pure Sciences</option>
+                        <option value="arts">Arts & Humanities</option>
+                        <option value="commerce">Commerce & Management</option>
+                        <option value="law">Law</option>
+                        <option value="education">Education</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-control" id="category">
+                        <option value="">Any Category</option>
+                        <option value="SC">SC</option>
+                        <option value="ST">ST</option>
+                        <option value="OBC">OBC</option>
+                        <option value="EWS">EWS</option>
+                        <option value="general">General</option>
+                        <option value="disabled">Person with Disability</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="income" class="form-label">Annual Family Income (₹)</label>
+                    <select class="form-control" id="income">
+                        <option value="">Any Income</option>
+                        <option value="1-2.5">₹1 - 2.5 Lakh</option>
+                        <option value="2.5-5">₹2.5 - 5 Lakh</option>
+                        <option value="5-8">₹5 - 8 Lakh</option>
+                        <option value="8+">Above ₹8 Lakh</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-search"></i> Find Scholarships
+                </button>
+            </form>
+        </section>
+
+        <!-- Loading State -->
+        <div class="loading" id="loadingIndicator">
+            <div class="loading-spinner"></div>
+            <p>Finding scholarships for you...</p>
+        </div>
+
+        <!-- Scholarship Results -->
+        <section class="results-section" id="resultsSection">
+            <div class="results-header">
+                <div>
+                    <h3 class="results-title">Available Scholarships</h3>
+                    <p class="results-count" id="resultsCount">For students in Pondicherry</p>
+                </div>
+            </div>
+            
+            <div class="scholarship-grid" id="scholarshipGrid">
+                <!-- Scholarship cards will be inserted here -->
+            </div>
+        </section>
+
+        <!-- No Results State -->
+        <div class="no-results" id="noResults" style="display: none;">
+            <h3>No scholarships found matching your criteria</h3>
+            <p>Try adjusting your search filters or check back later for new opportunities.</p>
+            <button class="btn-primary" style="margin-top: 1rem;" onclick="resetSearch()">
+                <i class="fas fa-redo"></i> Try Again
+            </button>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('scholarshipSearch');
+            const resultsSection = document.getElementById('resultsSection');
+            const scholarshipGrid = document.getElementById('scholarshipGrid');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const noResults = document.getElementById('noResults');
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const studyLevel = document.getElementById('study-level').value;
+                const field = document.getElementById('field').value;
+                const category = document.getElementById('category').value;
+                const income = document.getElementById('income').value;
+                
+                // Show loading state
+                loadingIndicator.style.display = 'block';
+                resultsSection.style.display = 'none';
+                noResults.style.display = 'none';
+                
+                // Simulate search delay
+                setTimeout(() => {
+                    // Filter scholarships based on user input
+                    const filteredScholarships = filterScholarships(studyLevel, field, category, income);
+                    
+                    // Display results
+                    if (filteredScholarships.length > 0) {
+                        displayScholarships(filteredScholarships);
+                        resultsSection.style.display = 'block';
+                    } else {
+                        noResults.style.display = 'block';
+                    }
+                    
+                    // Hide loading indicator
+                    loadingIndicator.style.display = 'none';
+                }, 1500);
+            });
+            
+            // Function to filter scholarships
+            function filterScholarships(studyLevel, field, category, income) {
+                let scholarships = getPondicherryScholarships();
+                
+                // Filter by study level
+                if (studyLevel) {
+                    scholarships = scholarships.filter(scholarship => 
+                        scholarship.studyLevel.includes(studyLevel)
+                    );
+                }
+                
+                // Filter by field
+                if (field) {
+                    scholarships = scholarships.filter(scholarship => 
+                        scholarship.field.includes(field) || 
+                        scholarship.field === 'any'
+                    );
+                }
+                
+                // Filter by category
+                if (category) {
+                    scholarships = scholarships.filter(scholarship => 
+                        scholarship.categories.includes(category) || 
+                        scholarship.categories.includes('all')
+                    );
+                }
+                
+                // Filter by income
+                if (income) {
+                    scholarships = scholarships.filter(scholarship => 
+                        scholarship.incomeRange.includes(income) || 
+                        scholarship.incomeRange === 'any'
+                    );
+                }
+                
+                return scholarships;
+            }
+            
+            // Function to display scholarships
+            function displayScholarships(scholarships) {
+                scholarshipGrid.innerHTML = '';
+                
+                scholarships.forEach(scholarship => {
+                    const card = createScholarshipCard(scholarship);
+                    scholarshipGrid.appendChild(card);
+                });
+                
+                document.getElementById('resultsCount').textContent = 
+                    `Found ${scholarships.length} scholarships in Pondicherry`;
+            }
+            
+            // Function to create scholarship card
+            function createScholarshipCard(scholarship) {
+                const card = document.createElement('div');
+                card.className = 'scholarship-card';
+                
+                // Format eligibility list
+                const eligibilityList = scholarship.eligibility.map(item => 
+                    `<li>${item}</li>`
+                ).join('');
+                
+                card.innerHTML = `
+                    <div class="scholarship-content">
+                        <h3 class="scholarship-title">${scholarship.name}</h3>
+                        <p class="scholarship-provider">Offered by: ${scholarship.provider}</p>
+                        <p class="scholarship-amount">Amount: ${scholarship.amount}</p>
+                        
+                        <div class="scholarship-meta">
+                            <div class="meta-item">
+                                <i class="fas fa-user-graduate"></i>
+                                <span>${scholarship.studyLevelDisplay}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-book"></i>
+                                <span>${scholarship.fieldDisplay}</span>
+                            </div>
+                        </div>
+                        
+                        <span class="scholarship-deadline">Deadline: ${scholarship.deadline}</span>
+                        
+                        <div class="scholarship-eligibility">
+                            <div class="eligibility-title">Eligibility Criteria:</div>
+                            <ul class="eligibility-list">
+                                ${eligibilityList}
+                            </ul>
+                        </div>
+                        
+                        <p class="scholarship-description">
+                            ${scholarship.description}
+                        </p>
+                        
+                        <div class="scholarship-actions">
+                            <a href="${scholarship.applyLink}" target="_blank" class="action-btn btn-primary">
+                                <i class="fas fa-external-link-alt"></i> Apply Now
+                            </a>
+                            <button class="action-btn btn-secondary">
+                                <i class="fas fa-bookmark"></i> Save
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                return card;
+            }
+            
+            // Function to reset search
+            function resetSearch() {
+                form.reset();
+                noResults.style.display = 'none';
+            }
+            
+            // Pondicherry-specific scholarships database
+            function getPondicherryScholarships() {
+                return [
+                    {
+                        name: "Puducherry Merit Scholarship",
+                        provider: "Puducherry Government",
+                        amount: "₹10,000 - ₹25,000 per year",
+                        studyLevel: ["undergraduate", "postgraduate"],
+                        studyLevelDisplay: "UG/PG Students",
+                        field: "any",
+                        fieldDisplay: "All Fields",
+                        categories: ["SC", "ST", "OBC", "EWS", "general"],
+                        incomeRange: "1-2.5",
+                        deadline: "31 July 2024",
+                        description: "Merit-based scholarship for students from Puducherry pursuing higher education with good academic records.",
+                        eligibility: [
+                            "Must be a permanent resident of Puducherry",
+                            "Minimum 75% marks in previous qualifying exam",
+                            "Family income below ₹2.5 lakh per annum",
+                            "Admitted to a recognized institution"
+                        ],
+                        applyLink: "https://py.gov.in/scholarship"
+                    },
+                    {
+                        name: "Puducherry SC/ST Post-Matric Scholarship",
+                        provider: "Puducherry SC/ST Development Department",
+                        amount: "Full tuition fee + maintenance allowance",
+                        studyLevel: ["school", "undergraduate", "postgraduate", "diploma"],
+                        studyLevelDisplay: "Class 11 to PG/Diploma",
+                        field: "any",
+                        fieldDisplay: "All Fields",
+                        categories: ["SC", "ST"],
+                        incomeRange: "any",
+                        deadline: "30 September 2024",
+                        description: "Scholarship for SC/ST students of Puducherry pursuing education after matriculation.",
+                        eligibility: [
+                            "Belongs to SC/ST category with valid certificate",
+                            "Permanent resident of Puducherry",
+                            "Studying in recognized institution",
+                            "Minimum 50% marks in previous exam"
+                        ],
+                        applyLink: "https://py.gov.in/scst-scholarship"
+                    },
+                    {
+                        name: "Puducherry Engineering Scholarship",
+                        provider: "Puducherry Technological University",
+                        amount: "₹15,000 per year",
+                        studyLevel: ["undergraduate"],
+                        studyLevelDisplay: "Engineering Students",
+                        field: "engineering",
+                        fieldDisplay: "Engineering",
+                        categories: ["all"],
+                        incomeRange: "1-5",
+                        deadline: "15 August 2024",
+                        description: "For meritorious engineering students from Puducherry with financial need.",
+                        eligibility: [
+                            "Admitted to any engineering college in Puducherry",
+                            "Minimum 80% in Class 12 (Science stream)",
+                            "Family income below ₹5 lakh per annum"
+                        ],
+                        applyLink: "https://ptuniv.edu.in/scholarships"
+                    },
+                    {
+                        name: "Puducherry Medical Education Scholarship",
+                        provider: "Puducherry Medical Council",
+                        amount: "₹20,000 per year",
+                        studyLevel: ["undergraduate", "postgraduate"],
+                        studyLevelDisplay: "Medical Students",
+                        field: "medical",
+                        fieldDisplay: "Medical",
+                        categories: ["all"],
+                        incomeRange: "1-8",
+                        deadline: "30 June 2024",
+                        description: "Financial assistance for medical students from Puducherry pursuing MBBS or MD/MS courses.",
+                        eligibility: [
+                            "Studying in any recognized medical college",
+                            "Permanent resident of Puducherry",
+                            "Minimum 60% marks in previous exams"
+                        ],
+                        applyLink: "https://pyhealth.gov.in/scholarships"
+                    },
+                    {
+                        name: "Puducherry Women's Education Grant",
+                        provider: "Puducherry Women Development Corporation",
+                        amount: "₹12,000 per year",
+                        studyLevel: ["undergraduate", "postgraduate"],
+                        studyLevelDisplay: "Female Students",
+                        field: "any",
+                        fieldDisplay: "All Fields",
+                        categories: ["all"],
+                        incomeRange: "1-2.5",
+                        deadline: "31 May 2024",
+                        description: "Special scholarship for female students from economically weaker sections in Puducherry.",
+                        eligibility: [
+                            "Female student from Puducherry",
+                            "Family income below ₹2.5 lakh per annum",
+                            "Admitted to any UG/PG course",
+                            "Minimum 60% marks in previous exams"
+                        ],
+                        applyLink: "https://pywdc.gov.in/scholarships"
+                    },
+                    {
+                        name: "Puducherry Differently-Abled Scholarship",
+                        provider: "Puducherry Department of Welfare of Differently Abled",
+                        amount: "₹18,000 per year + tuition fee waiver",
+                        studyLevel: ["school", "undergraduate", "postgraduate", "diploma"],
+                        studyLevelDisplay: "Students with Disabilities",
+                        field: "any",
+                        fieldDisplay: "All Fields",
+                        categories: ["disabled"],
+                        incomeRange: "any",
+                        deadline: "30 November 2024",
+                        description: "Scholarship for students with disabilities (40% or more) pursuing education in Puducherry.",
+                        eligibility: [
+                            "Certified disability of 40% or more",
+                            "Permanent resident of Puducherry",
+                            "Studying in recognized institution",
+                            "Valid disability certificate"
+                        ],
+                        applyLink: "https://pywelfare.gov.in/disability-scholarship"
+                    },
+                    {
+                        name: "Puducherry Research Fellowship",
+                        provider: "Puducherry State Higher Education Council",
+                        amount: "₹25,000 per month",
+                        studyLevel: ["phd"],
+                        studyLevelDisplay: "PhD Scholars",
+                        field: "any",
+                        fieldDisplay: "All Fields",
+                        categories: ["all"],
+                        incomeRange: "any",
+                        deadline: "15 October 2024",
+                        description: "Fellowship for PhD scholars from Puducherry registered in any university in India.",
+                        eligibility: [
+                            "Registered for PhD in recognized university",
+                            "Permanent resident of Puducherry",
+                            "Qualified UGC-NET/JRF or equivalent",
+                            "Research topic relevant to Puducherry development"
+                        ],
+                        applyLink: "https://pyhigheredu.gov.in/fellowships"
+                    },
+                    {
+                        name: "Puducherry Sports Scholarship",
+                        provider: "Puducherry Sports Development Authority",
+                        amount: "₹5,000 - ₹15,000 per year",
+                        studyLevel: ["school", "undergraduate"],
+                        studyLevelDisplay: "School/College Students",
+                        field: "any",
+                        fieldDisplay: "All Fields",
+                        categories: ["all"],
+                        incomeRange: "any",
+                        deadline: "31 August 2024",
+                        description: "For talented sportspersons from Puducherry representing at state/national level.",
+                        eligibility: [
+                            "Represented Puducherry in state/national competitions",
+                            "Minimum 50% marks in academics",
+                            "Valid sports achievement certificates"
+                        ],
+                        applyLink: "https://pysports.gov.in/scholarships"
+                    }
+                ];
+            }
+        });
+    </script>
+</body>
+</html>

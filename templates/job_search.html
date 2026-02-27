@@ -3,109 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job Search - AI Career Counseling Platform</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Job Search | Career Guide</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        :root {
-            --primary: #2c3e50;
-            --secondary: #34495e;
-            --accent: #f39c12;
-            --light: #f8f9fa;
-            --dark: #333;
-        }
-        
         body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #f5f7fa;
-            color: var(--dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
         }
-        
-        .navbar {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-        }
-        
-        .navbar-brand, .nav-link {
-            color: white !important;
-        }
-        
-        .search-hero {
-            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
-                        url('https://images.unsplash.com/photo-1521791136064-7986c2920216?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
-            background-size: cover;
-            background-position: center;
+        .search-container {
+            background-color: #2c3e50;
             color: white;
-            padding: 4rem 0;
+            padding: 2rem 0;
             margin-bottom: 2rem;
         }
-        
         .job-card {
-            transition: transform 0.3s;
-            margin-bottom: 1.5rem;
             border: none;
-            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
-        }
-        
-        .job-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-        }
-        
-        .job-type {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-        
-        .full-time {
-            background-color: #d4edda;
-            color: #155724;
-        }
-        
-        .part-time {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-        
-        .remote {
-            background-color: #d1ecf1;
-            color: #0c5460;
-        }
-        
-        .salary {
-            color: var(--accent);
-            font-weight: 600;
-        }
-        
-        .pagination .page-item.active .page-link {
-            background-color: var(--primary);
-            border-color: var(--primary);
-        }
-        
-        .filter-card {
-            background: white;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            padding: 1.5rem;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s;
         }
-        
-        .form-check-label {
-            cursor: pointer;
+        .job-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
         }
-        
-        .btn-primary {
-            background-color: var(--primary);
-            border-color: var(--primary);
-        }
-        
-        .btn-primary:hover {
-            background-color: var(--secondary);
-            border-color: var(--secondary);
-        }
-        
         .company-logo {
             width: 60px;
             height: 60px;
@@ -113,251 +34,141 @@
             border-radius: 8px;
             margin-right: 1rem;
         }
+        .job-type {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+        }
+        .full-time { background-color: #e8f5e9; color: #2e7d32; }
+        .part-time { background-color: #fff8e1; color: #ff8f00; }
+        .remote { background-color: #e3f2fd; color: #1565c0; }
+        .salary { color: #e65100; font-weight: 600; }
+        .nav-link.active { font-weight: bold; }
+        .saved { background-color: #28a745; color: white; }
+        #loadingSpinner { display: none; }
     </style>
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('dashboard') }}">CareerGuide</a>
+            <a class="navbar-brand" href="/">AI Career Counseling</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('career_assessment') }}">Assessment</a>
+                        <a class="nav-link active" href="/job-search">Job Search</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('resume_builder') }}">Resume Builder</a>
+                        <a class="nav-link" href="/resume-builder">Resume Builder</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="{{ url_for('job_search') }}">Job Search</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('interview_prep') }}">Interview Prep</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                        <a class="nav-link" href="/logout">Logout</a>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Search Section -->
-    <section class="search-hero">
-        <div class="container text-center">
+    <!-- Search Section -->
+    <div class="search-container">
+        <div class="container">
             <h1 class="mb-4">Find Your Dream Job</h1>
-            <div class="row justify-content-center">
-                <div class="col-md-8">
-                    <form class="row g-2">
-                        <div class="col-md-5">
-                            <div class="input-group">
-                                <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
-                                <input type="text" class="form-control" placeholder="Job title, keywords, or company">
-                            </div>
-                        </div>
-                        <div class="col-md-5">
-                            <div class="input-group">
-                                <span class="input-group-text bg-white"><i class="fas fa-map-marker-alt"></i></span>
-                                <input type="text" class="form-control" placeholder="City, state, or remote">
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100">Search</button>
-                        </div>
-                    </form>
-                    <div class="mt-3">
-                        <small class="text-white-50">Popular searches: Software Engineer, Data Analyst, Marketing Manager</small>
+            <div class="row">
+                <div class="col-md-8 mx-auto">
+                    <div class="input-group mb-3">
+                        <input type="text" id="jobSearchInput" class="form-control form-control-lg" placeholder="Job title, keywords, or company">
+                        <button class="btn btn-primary" type="button" id="searchButton">
+                            <span id="searchText">Search</span>
+                            <span id="loadingSpinner" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-center">
+                        <a href="#" class="btn btn-sm btn-outline-light m-1" data-job-type="software">Software</a>
+                        <a href="#" class="btn btn-sm btn-outline-light m-1" data-job-type="marketing">Marketing</a>
+                        <a href="#" class="btn btn-sm btn-outline-light m-1" data-job-type="design">Design</a>
+                        <a href="#" class="btn btn-sm btn-outline-light m-1" data-job-type="finance">Finance</a>
+                        <a href="#" class="btn btn-sm btn-outline-light m-1" data-job-type="remote">Remote</a>
                     </div>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
 
-    <!-- Main Content -->
+    <!-- Job Listings -->
     <div class="container">
         <div class="row">
-            <!-- Filters Column -->
-            <div class="col-lg-3">
-                <div class="filter-card">
-                    <h5 class="mb-4">Filter Jobs</h5>
-                    
-                    <div class="mb-4">
-                        <h6 class="mb-3">Job Type</h6>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="fulltime" checked>
-                            <label class="form-check-label" for="fulltime">Full-time</label>
+            <div class="col-md-4">
+                <div class="card mb-4 sticky-top" style="top: 20px;">
+                    <div class="card-body">
+                        <h5 class="card-title">Filters</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Job Type</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="fullTimeCheck" checked>
+                                <label class="form-check-label" for="fullTimeCheck">Full-time</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="partTimeCheck" checked>
+                                <label class="form-check-label" for="partTimeCheck">Part-time</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="remoteCheck" checked>
+                                <label class="form-check-label" for="remoteCheck">Remote</label>
+                            </div>
                         </div>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="parttime" checked>
-                            <label class="form-check-label" for="parttime">Part-time</label>
+                        <div class="mb-3">
+                            <label class="form-label">Experience Level</label>
+                            <select class="form-select" id="experienceSelect">
+                                <option value="">Any experience</option>
+                                <option value="entry">Entry Level</option>
+                                <option value="mid">Mid Level</option>
+                                <option value="senior">Senior Level</option>
+                            </select>
                         </div>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="contract" checked>
-                            <label class="form-check-label" for="contract">Contract</label>
+                        <div class="mb-3">
+                            <label class="form-label">Salary Range</label>
+                            <select class="form-select" id="salarySelect">
+                                <option value="">Any salary</option>
+                                <option value="50000">$50,000+</option>
+                                <option value="80000">$80,000+</option>
+                                <option value="100000">$100,000+</option>
+                            </select>
                         </div>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="remote" checked>
-                            <label class="form-check-label" for="remote">Remote</label>
-                        </div>
+                        <button class="btn btn-primary w-100" id="applyFilters">Apply Filters</button>
                     </div>
-                    
-                    <div class="mb-4">
-                        <h6 class="mb-3">Experience Level</h6>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="entry" checked>
-                            <label class="form-check-label" for="entry">Entry Level</label>
-                        </div>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="mid" checked>
-                            <label class="form-check-label" for="mid">Mid Level</label>
-                        </div>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="senior" checked>
-                            <label class="form-check-label" for="senior">Senior Level</label>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-4">
-                        <h6 class="mb-3">Salary Range</h6>
-                        <select class="form-select">
-                            <option selected>Any Salary</option>
-                            <option>$30,000+</option>
-                            <option>$50,000+</option>
-                            <option>$80,000+</option>
-                            <option>$100,000+</option>
-                        </select>
-                    </div>
-                    
-                    <button class="btn btn-outline-primary w-100">Apply Filters</button>
                 </div>
             </div>
-            
-            <!-- Jobs List Column -->
-            <div class="col-lg-9">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h4>1,245 Jobs Available</h4>
-                    <div>
-                        <span class="me-2">Sort by:</span>
-                        <select class="form-select form-select-sm d-inline-block w-auto">
-                            <option selected>Most Relevant</option>
-                            <option>Newest</option>
-                            <option>Highest Salary</option>
-                        </select>
+            <div class="col-md-8">
+                <div class="d-flex justify-content-between mb-4">
+                    <h4 id="jobCount">Loading jobs...</h4>
+                    <select class="form-select w-auto" id="sortSelect">
+                        <option value="relevant">Most Relevant</option>
+                        <option value="newest">Newest</option>
+                        <option value="salary">Highest Salary</option>
+                    </select>
+                </div>
+                
+                <div id="jobResults">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p>Loading jobs...</p>
                     </div>
                 </div>
                 
-                <!-- Job Listing Cards -->
-                <div class="job-list">
-                    <div class="card job-card">
-                        <div class="card-body">
-                            <div class="d-flex">
-                                <img src="https://logo.clearbit.com/google.com" alt="Google" class="company-logo">
-                                <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between">
-                                        <h5 class="card-title">Senior Software Engineer</h5>
-                                        <button class="btn btn-sm btn-outline-primary">Save</button>
-                                    </div>
-                                    <h6 class="card-subtitle mb-2 text-muted">Google</h6>
-                                    <div class="d-flex flex-wrap gap-2 mb-2">
-                                        <span class="job-type full-time">Full-time</span>
-                                        <span class="job-type remote">Remote</span>
-                                        <span class="salary">$120,000 - $150,000</span>
-                                    </div>
-                                    <p class="card-text">We're looking for an experienced software engineer to join our team working on cutting-edge cloud technologies...</p>
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <small class="text-muted">San Francisco, CA • 2 days ago</small>
-                                        <a href="#" class="btn btn-sm btn-primary">Apply Now</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="card job-card">
-                        <div class="card-body">
-                            <div class="d-flex">
-                                <img src="https://logo.clearbit.com/amazon.com" alt="Amazon" class="company-logo">
-                                <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between">
-                                        <h5 class="card-title">Data Scientist</h5>
-                                        <button class="btn btn-sm btn-outline-primary">Save</button>
-                                    </div>
-                                    <h6 class="card-subtitle mb-2 text-muted">Amazon</h6>
-                                    <div class="d-flex flex-wrap gap-2 mb-2">
-                                        <span class="job-type full-time">Full-time</span>
-                                        <span class="salary">$110,000 - $140,000</span>
-                                    </div>
-                                    <p class="card-text">Join our data science team to analyze customer behavior and develop machine learning models to improve recommendations...</p>
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <small class="text-muted">Seattle, WA • 1 week ago</small>
-                                        <a href="#" class="btn btn-sm btn-primary">Apply Now</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="card job-card">
-                        <div class="card-body">
-                            <div class="d-flex">
-                                <img src="https://logo.clearbit.com/spotify.com" alt="Spotify" class="company-logo">
-                                <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between">
-                                        <h5 class="card-title">UX Designer</h5>
-                                        <button class="btn btn-sm btn-outline-primary">Save</button>
-                                    </div>
-                                    <h6 class="card-subtitle mb-2 text-muted">Spotify</h6>
-                                    <div class="d-flex flex-wrap gap-2 mb-2">
-                                        <span class="job-type full-time">Full-time</span>
-                                        <span class="job-type remote">Remote</span>
-                                        <span class="salary">$95,000 - $125,000</span>
-                                    </div>
-                                    <p class="card-text">Design intuitive user experiences for our music streaming platform. Work closely with product managers and developers...</p>
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <small class="text-muted">New York, NY • 3 days ago</small>
-                                        <a href="#" class="btn btn-sm btn-primary">Apply Now</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="card job-card">
-                        <div class="card-body">
-                            <div class="d-flex">
-                                <img src="https://logo.clearbit.com/microsoft.com" alt="Microsoft" class="company-logo">
-                                <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between">
-                                        <h5 class="card-title">Product Manager</h5>
-                                        <button class="btn btn-sm btn-outline-primary">Save</button>
-                                    </div>
-                                    <h6 class="card-subtitle mb-2 text-muted">Microsoft</h6>
-                                    <div class="d-flex flex-wrap gap-2 mb-2">
-                                        <span class="job-type full-time">Full-time</span>
-                                        <span class="salary">$130,000 - $160,000</span>
-                                    </div>
-                                    <p class="card-text">Lead product development for our cloud services division. Define product vision, roadmap, and work with engineering teams...</p>
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <small class="text-muted">Redmond, WA • 5 days ago</small>
-                                        <a href="#" class="btn btn-sm btn-primary">Apply Now</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Pagination -->
                 <nav aria-label="Job pagination" class="mt-4">
-                    <ul class="pagination justify-content-center">
+                    <ul class="pagination justify-content-center" id="pagination">
                         <li class="page-item disabled">
-                            <a class="page-link" href="#" tabindex="-1">Previous</a>
+                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
                         </li>
                         <li class="page-item active"><a class="page-link" href="#">1</a></li>
                         <li class="page-item"><a class="page-link" href="#">2</a></li>
@@ -373,49 +184,450 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Sample JavaScript for job search functionality
         document.addEventListener('DOMContentLoaded', function() {
-            // Filter functionality
-            const filterForm = document.querySelector('.filter-card form');
-            if (filterForm) {
-                filterForm.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    // Here you would implement actual filtering logic
-                    console.log('Filters applied');
+            let currentPage = 1;
+            const jobsPerPage = 10;
+            let allJobs = [];
+            let filteredJobs = [];
+            
+            // Sample job data with real job portal links
+            const sampleJobs = [
+                {
+                    id: 1,
+                    title: "Frontend Developer",
+                    company: "Google",
+                    logo: "https://logo.clearbit.com/google.com",
+                    type: "Full-time",
+                    remote: true,
+                    salary: "$120,000 - $150,000",
+                    description: "We're looking for a skilled Frontend Developer to join our team. You'll work with modern frameworks like React and Angular to build user interfaces.",
+                    location: "Mountain View, CA or Remote",
+                    posted: "2 days ago",
+                    url: "https://careers.google.com/jobs/results/?q=frontend%20developer"
+                },
+                {
+                    id: 2,
+                    title: "UX Designer",
+                    company: "Apple",
+                    logo: "https://logo.clearbit.com/apple.com",
+                    type: "Full-time",
+                    remote: false,
+                    salary: "$110,000 - $140,000",
+                    description: "Join Apple's design team to create intuitive user experiences for our products. Strong portfolio required.",
+                    location: "Cupertino, CA",
+                    posted: "1 week ago",
+                    url: "https://jobs.apple.com/en-us/details/200389054/ux-designer"
+                },
+                {
+                    id: 3,
+                    title: "Marketing Specialist",
+                    company: "Amazon",
+                    logo: "https://logo.clearbit.com/amazon.com",
+                    type: "Full-time",
+                    remote: true,
+                    salary: "$90,000 - $120,000",
+                    description: "Develop and execute marketing campaigns for Amazon Web Services. Experience with digital marketing required.",
+                    location: "Seattle, WA or Remote",
+                    posted: "3 days ago",
+                    url: "https://www.amazon.jobs/en/jobs/123456/marketing-specialist"
+                },
+                {
+                    id: 4,
+                    title: "Data Scientist",
+                    company: "Microsoft",
+                    logo: "https://logo.clearbit.com/microsoft.com",
+                    type: "Full-time",
+                    remote: true,
+                    salary: "$130,000 - $160,000",
+                    description: "Use machine learning and statistical analysis to solve complex problems. Python and SQL experience required.",
+                    location: "Redmond, WA or Remote",
+                    posted: "5 days ago",
+                    url: "https://careers.microsoft.com/us/en/job/123456/Data-Scientist"
+                },
+                {
+                    id: 5,
+                    title: "Backend Engineer",
+                    company: "Netflix",
+                    logo: "https://logo.clearbit.com/netflix.com",
+                    type: "Full-time",
+                    remote: false,
+                    salary: "$140,000 - $180,000",
+                    description: "Build and scale our streaming platform infrastructure. Strong experience with distributed systems required.",
+                    location: "Los Gatos, CA",
+                    posted: "1 day ago",
+                    url: "https://jobs.netflix.com/jobs/123456"
+                },
+                {
+                    id: 6,
+                    title: "Product Manager",
+                    company: "Facebook",
+                    logo: "https://logo.clearbit.com/meta.com",
+                    type: "Full-time",
+                    remote: true,
+                    salary: "$150,000 - $190,000",
+                    description: "Lead product development for our social media platforms. 5+ years of product management experience required.",
+                    location: "Menlo Park, CA or Remote",
+                    posted: "1 week ago",
+                    url: "https://www.metacareers.com/jobs/123456/"
+                },
+                {
+                    id: 7,
+                    title: "DevOps Engineer",
+                    company: "Spotify",
+                    logo: "https://logo.clearbit.com/spotify.com",
+                    type: "Full-time",
+                    remote: true,
+                    salary: "$120,000 - $150,000",
+                    description: "Implement CI/CD pipelines and cloud infrastructure for our music streaming platform. AWS/GCP experience required.",
+                    location: "New York, NY or Remote",
+                    posted: "4 days ago",
+                    url: "https://www.lifeatspotify.com/jobs/123456"
+                },
+                {
+                    id: 8,
+                    title: "Financial Analyst",
+                    company: "Goldman Sachs",
+                    logo: "https://logo.clearbit.com/goldmansachs.com",
+                    type: "Full-time",
+                    remote: false,
+                    salary: "$100,000 - $130,000",
+                    description: "Analyze financial data and prepare reports for investment decisions. CFA or MBA preferred.",
+                    location: "New York, NY",
+                    posted: "2 weeks ago",
+                    url: "https://www.goldmansachs.com/careers/opportunities/search.html"
+                },
+                {
+                    id: 9,
+                    title: "Graphic Designer (Part-time)",
+                    company: "Adobe",
+                    logo: "https://logo.clearbit.com/adobe.com",
+                    type: "Part-time",
+                    remote: true,
+                    salary: "$60 - $80 per hour",
+                    description: "Create visual content for Adobe's marketing materials. Proficiency in Adobe Creative Suite required.",
+                    location: "Remote",
+                    posted: "3 days ago",
+                    url: "https://careers.adobe.com/us/en/job/123456/Graphic-Designer"
+                },
+                {
+                    id: 10,
+                    title: "Cybersecurity Specialist",
+                    company: "IBM",
+                    logo: "https://logo.clearbit.com/ibm.com",
+                    type: "Full-time",
+                    remote: true,
+                    salary: "$110,000 - $140,000",
+                    description: "Protect our systems from cyber threats. Experience with penetration testing and security protocols required.",
+                    location: "Armonk, NY or Remote",
+                    posted: "1 week ago",
+                    url: "https://www.ibm.com/careers/us-en/"
+                }
+            ];
+            
+            // Display jobs function with pagination
+            function displayJobs(jobs, page = 1) {
+                const jobResults = document.getElementById('jobResults');
+                const pagination = document.getElementById('pagination');
+                
+                if (jobs.length === 0) {
+                    jobResults.innerHTML = '<div class="alert alert-info">No jobs found matching your criteria.</div>';
+                    document.getElementById('jobCount').textContent = '0 Jobs Found';
+                    pagination.style.display = 'none';
+                    return;
+                }
+                
+                // Calculate pagination
+                const totalPages = Math.ceil(jobs.length / jobsPerPage);
+                const startIdx = (page - 1) * jobsPerPage;
+                const paginatedJobs = jobs.slice(startIdx, startIdx + jobsPerPage);
+                
+                let jobsHTML = '';
+                
+                paginatedJobs.forEach(job => {
+                    jobsHTML += `
+                        <div class="card job-card mb-3" data-job-id="${job.id}">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <img src="${job.logo || 'https://via.placeholder.com/60?text=Company'}" 
+                                         alt="${job.company}" class="company-logo">
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between">
+                                            <h5 class="card-title">${job.title}</h5>
+                                            <button class="btn btn-sm ${job.saved ? 'btn-success saved' : 'btn-outline-primary'} save-btn">
+                                                ${job.saved ? 'Saved' : 'Save'}
+                                            </button>
+                                        </div>
+                                        <h6 class="card-subtitle mb-2 text-muted">${job.company || 'Company not specified'}</h6>
+                                        <div class="d-flex flex-wrap align-items-center mb-2">
+                                            <span class="job-type ${job.type.toLowerCase().includes('full') ? 'full-time' : 'part-time'}">
+                                                ${job.type || 'Full-time'}
+                                            </span>
+                                            ${job.remote ? '<span class="job-type remote">Remote</span>' : ''}
+                                            <span class="salary">${job.salary || 'Salary not specified'}</span>
+                                        </div>
+                                        <p class="card-text">${job.description || 'No description provided'}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">${job.location || 'Location not specified'} • ${job.posted || 'Posted date not specified'}</small>
+                                            <a href="${job.url || '#'}" target="_blank" class="btn btn-sm btn-primary">Apply Now</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
                 });
+                
+                jobResults.innerHTML = jobsHTML;
+                
+                // Update pagination
+                updatePagination(totalPages, page);
+                
+                // Add event listeners to save buttons
+                document.querySelectorAll('.save-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const jobCard = this.closest('.job-card');
+                        const jobId = jobCard.getAttribute('data-job-id');
+                        const jobTitle = jobCard.querySelector('.card-title').textContent;
+                        
+                        if (this.textContent === 'Save') {
+                            saveJob(jobId);
+                            this.textContent = 'Saved';
+                            this.classList.remove('btn-outline-primary');
+                            this.classList.add('btn-success');
+                        } else {
+                            unsaveJob(jobId);
+                            this.textContent = 'Save';
+                            this.classList.remove('btn-success');
+                            this.classList.add('btn-outline-primary');
+                        }
+                    });
+                });
+                
+                // Update job count
+                document.getElementById('jobCount').textContent = `${jobs.length} Jobs Found`;
             }
             
-            // Save job functionality
-            const saveButtons = document.querySelectorAll('.job-card .btn-outline-primary');
-            saveButtons.forEach(button => {
-                button.addEventListener('click', function(e) {
+            function updatePagination(totalPages, currentPage) {
+                const pagination = document.getElementById('pagination');
+                pagination.innerHTML = '';
+                
+                // Previous button
+                const prevLi = document.createElement('li');
+                prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+                prevLi.innerHTML = `<a class="page-link" href="#" tabindex="-1">Previous</a>`;
+                prevLi.addEventListener('click', (e) => {
                     e.preventDefault();
-                    const jobTitle = this.closest('.card-body').querySelector('.card-title').textContent;
-                    if (this.textContent.trim() === 'Save') {
-                        this.textContent = 'Saved';
-                        this.classList.remove('btn-outline-primary');
-                        this.classList.add('btn-success');
-                        console.log(`Saved job: ${jobTitle}`);
-                    } else {
-                        this.textContent = 'Save';
-                        this.classList.remove('btn-success');
-                        this.classList.add('btn-outline-primary');
-                        console.log(`Removed job: ${jobTitle}`);
+                    if (currentPage > 1) {
+                        displayJobs(filteredJobs, currentPage - 1);
                     }
                 });
-            });
-            
-            // Search form submission
-            const searchForm = document.querySelector('.search-hero form');
-            if (searchForm) {
-                searchForm.addEventListener('submit', function(e) {
+                pagination.appendChild(prevLi);
+                
+                // Page numbers
+                for (let i = 1; i <= totalPages; i++) {
+                    const pageLi = document.createElement('li');
+                    pageLi.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                    pageLi.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                    pageLi.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        displayJobs(filteredJobs, i);
+                    });
+                    pagination.appendChild(pageLi);
+                }
+                
+                // Next button
+                const nextLi = document.createElement('li');
+                nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+                nextLi.innerHTML = `<a class="page-link" href="#">Next</a>`;
+                nextLi.addEventListener('click', (e) => {
                     e.preventDefault();
-                    const jobQuery = this.querySelector('input[type="text"]').value;
-                    const locationQuery = this.querySelectorAll('input[type="text"]')[1].value;
-                    console.log(`Searching for: ${jobQuery} in ${locationQuery}`);
-                    // Here you would implement actual search functionality
+                    if (currentPage < totalPages) {
+                        displayJobs(filteredJobs, currentPage + 1);
+                    }
+                });
+                pagination.appendChild(nextLi);
+            }
+            
+            function saveJob(jobId) {
+                // In a real app, you would send this to your backend
+                console.log(`Saving job: ${jobId}`);
+                // Mark as saved in our local data
+                const job = allJobs.find(j => j.id == jobId);
+                if (job) job.saved = true;
+            }
+            
+            function unsaveJob(jobId) {
+                // In a real app, you would send this to your backend
+                console.log(`Unsaving job: ${jobId}`);
+                // Mark as unsaved in our local data
+                const job = allJobs.find(j => j.id == jobId);
+                if (job) job.saved = false;
+            }
+            
+            function showLoading(show) {
+                const spinner = document.getElementById('loadingSpinner');
+                const searchText = document.getElementById('searchText');
+                if (show) {
+                    spinner.style.display = 'inline-block';
+                    searchText.style.display = 'none';
+                } else {
+                    spinner.style.display = 'none';
+                    searchText.style.display = 'inline-block';
+                }
+            }
+
+            // Function to fetch jobs (simulated with sample data)
+            function fetchJobs(keyword = '', jobType = '') {
+                showLoading(true);
+                
+                // Simulate API delay
+                setTimeout(() => {
+                    // Filter sample jobs based on keyword and job type
+                    let filtered = sampleJobs;
+                    
+                    if (keyword) {
+                        const lowerKeyword = keyword.toLowerCase();
+                        filtered = filtered.filter(job => 
+                            job.title.toLowerCase().includes(lowerKeyword) || 
+                            job.company.toLowerCase().includes(lowerKeyword) ||
+                            job.description.toLowerCase().includes(lowerKeyword)
+                        );
+                    }
+                    
+                    if (jobType) {
+                        filtered = filtered.filter(job => 
+                            job.title.toLowerCase().includes(jobType.toLowerCase()) || 
+                            job.type.toLowerCase().includes(jobType.toLowerCase())
+                        );
+                    }
+                    
+                    // Apply additional filters from UI
+                    const experience = document.getElementById('experienceSelect').value;
+                    const salary = document.getElementById('salarySelect').value;
+                    const sortBy = document.getElementById('sortSelect').value;
+                    
+                    // Apply experience filter (simplified for demo)
+                    if (experience === "entry") {
+                        filtered = filtered.filter(job => 
+                            job.title.toLowerCase().includes("junior") || 
+                            job.description.toLowerCase().includes("entry level")
+                        );
+                    } else if (experience === "senior") {
+                        filtered = filtered.filter(job => 
+                            job.title.toLowerCase().includes("senior") || 
+                            job.description.toLowerCase().includes("senior") ||
+                            job.description.toLowerCase().includes("5+ years")
+                        );
+                    }
+                    
+                    // Apply salary filter (simplified for demo)
+                    if (salary) {
+                        const minSalary = parseInt(salary);
+                        filtered = filtered.filter(job => {
+                            if (!job.salary) return false;
+                            const salaryNumbers = job.salary.match(/\$?(\d{1,3}(,\d{3})*)/g);
+                            if (!salaryNumbers) return false;
+                            
+                            // Check if any salary number in the range is above the minimum
+                            return salaryNumbers.some(s => {
+                                const num = parseInt(s.replace(/[^\d]/g, ''));
+                                return num >= minSalary;
+                            });
+                        });
+                    }
+                    
+                    // Apply sorting
+                    if (sortBy === "newest") {
+                        filtered.sort((a, b) => {
+                            const aDays = parseInt(a.posted) || 0;
+                            const bDays = parseInt(b.posted) || 0;
+                            return aDays - bDays;
+                        });
+                    } else if (sortBy === "salary") {
+                        filtered.sort((a, b) => {
+                            const aSalary = a.salary ? parseInt(a.salary.replace(/[^\d]/g, '')) || 0 : 0;
+                            const bSalary = b.salary ? parseInt(b.salary.replace(/[^\d]/g, '')) || 0 : 0;
+                            return bSalary - aSalary;
+                        });
+                    }
+                    
+                    allJobs = filtered;
+                    filteredJobs = applyClientSideFilters(allJobs);
+                    displayJobs(filteredJobs);
+                    showLoading(false);
+                }, 800); // Simulate network delay
+            }
+            
+            function applyClientSideFilters(jobs) {
+                // Apply any additional client-side filters
+                const fullTimeChecked = document.getElementById('fullTimeCheck').checked;
+                const partTimeChecked = document.getElementById('partTimeCheck').checked;
+                const remoteChecked = document.getElementById('remoteCheck').checked;
+                
+                return jobs.filter(job => {
+                    // Filter by job type
+                    const isFullTime = job.type && job.type.toLowerCase().includes('full');
+                    const isPartTime = job.type && job.type.toLowerCase().includes('part');
+                    const isRemote = job.remote;
+                    
+                    const typeMatch = 
+                        (fullTimeChecked && isFullTime) || 
+                        (partTimeChecked && isPartTime) ||
+                        (!isFullTime && !isPartTime); // If neither, include it
+                    
+                    const remoteMatch = !remoteChecked || isRemote;
+                    
+                    return typeMatch && remoteMatch;
                 });
             }
+
+            // Initial load
+            fetchJobs();
+
+            // Search button click
+            document.getElementById('searchButton').addEventListener('click', function() {
+                const searchTerm = document.getElementById('jobSearchInput').value;
+                currentPage = 1;
+                fetchJobs(searchTerm);
+            });
+
+            // Quick search buttons
+            document.querySelectorAll('[data-job-type]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const jobType = this.getAttribute('data-job-type');
+                    document.getElementById('jobSearchInput').value = jobType;
+                    currentPage = 1;
+                    fetchJobs(jobType, jobType);
+                });
+            });
+
+            // Apply filters button
+            document.getElementById('applyFilters').addEventListener('click', function() {
+                currentPage = 1;
+                const searchTerm = document.getElementById('jobSearchInput').value;
+                fetchJobs(searchTerm);
+            });
+
+            // Sort select change
+            document.getElementById('sortSelect').addEventListener('change', function() {
+                currentPage = 1;
+                const searchTerm = document.getElementById('jobSearchInput').value;
+                fetchJobs(searchTerm);
+            });
+            
+            // Experience and salary filters
+            document.getElementById('experienceSelect').addEventListener('change', function() {
+                currentPage = 1;
+                const searchTerm = document.getElementById('jobSearchInput').value;
+                fetchJobs(searchTerm);
+            });
+            
+            document.getElementById('salarySelect').addEventListener('change', function() {
+                currentPage = 1;
+                const searchTerm = document.getElementById('jobSearchInput').value;
+                fetchJobs(searchTerm);
+            });
         });
     </script>
 </body>
